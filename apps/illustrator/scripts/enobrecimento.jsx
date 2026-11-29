@@ -1,7 +1,8 @@
 /**
  * @ibd-id illustrator/enobrecimento
- * @ibd-titulo Enobrecimento e prova de registro
- * @ibd-descricao Prepara máscaras spot com sobreimpressão para verniz ou hot stamping e exporta arte CMYK, prova magenta e máscara K100 em um PDF.
+ * @ibd-titulo Verniz e hot stamping
+ * @ibd-descricao Prepare a máscara spot e exporte arte, prova de registro e máscara K100.
+ * @ibd-icone ai-verniz
  * @ibd-app illustrator
  * @ibd-versao 1.0.0
  * @ibd-tags verniz, hot stamping, spot, overprint, PDF, máscara, enobrecimento

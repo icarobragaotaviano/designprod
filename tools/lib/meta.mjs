@@ -4,7 +4,7 @@
  */
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
-import { resolverIconeId } from './icones.mjs';
+import { ICONES, resolverIconeId } from './icones.mjs';
 import { categoriasIllustrator } from './categorias-illustrator.mjs';
 
 export const APPS = {
@@ -106,6 +106,9 @@ export async function montarCatalogo(raiz) {
       if (meta.descricao.length > 200) {
         problemas.push(`${relativo}: @ibd-descricao passa de 200 caracteres.`);
       }
+      if (meta.icone && !Object.hasOwn(ICONES, meta.icone)) {
+        problemas.push(`${relativo}: @ibd-icone "${meta.icone}" não está na biblioteca.`);
+      }
 
       const ferramenta = {
         id: meta.id,
@@ -113,7 +116,7 @@ export async function montarCatalogo(raiz) {
         descricao: meta.descricao,
         app: appId,
         tipo: 'script',
-        icone: resolverIconeId(meta.id, 'script'),
+        icone: meta.icone || resolverIconeId(meta.id, 'script'),
         arquivo: relativo,
         versao: meta.versao,
         tags: meta.tags || []

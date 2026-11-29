@@ -1,7 +1,8 @@
 /**
  * @ibd-id illustrator/criar-peca-padrao
- * @ibd-titulo Criar peça gráfica padrão
- * @ibd-descricao Cria documento, prancheta ou molde vetorial nas medidas das peças mais comuns (cartão 90×50, panfletos 140×100, 140×200, 100×150, A4, A5, tags, etiquetas e outras).
+ * @ibd-titulo Peças padrão
+ * @ibd-descricao Crie pranchetas ou moldes para cartões, panfletos, tags e etiquetas.
+ * @ibd-icone ai-peca
  * @ibd-app illustrator
  * @ibd-versao 1.0.0
  * @ibd-tags peca, cartao, panfleto, folder, etiqueta, prancheta, documento

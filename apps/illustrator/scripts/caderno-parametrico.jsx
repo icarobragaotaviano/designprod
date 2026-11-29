@@ -1,7 +1,8 @@
 /**
  * @ibd-id illustrator/caderno-parametrico
- * @ibd-titulo Caderno paramétrico
- * @ibd-descricao Gera capa, miolo paginado pautado, quadriculado, pontilhado ou livre com tipografia, cor e reservas de encadernação.
+ * @ibd-titulo Cadernos
+ * @ibd-descricao Gere capa e miolo paginado com pauta, grade, pontos ou páginas livres.
+ * @ibd-icone ai-caderno
  * @ibd-app illustrator
  * @ibd-versao 1.0.0
  * @ibd-tags caderno, miolo, pauta, pontilhado, capa, acabamento, rodapé, wire-o

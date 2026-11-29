@@ -1,7 +1,8 @@
 /**
  * @ibd-id illustrator/impressao-e-corte
- * @ibd-titulo Montagem para impressão e corte
- * @ibd-descricao Repete arte e faca em duas pranchetas sincronizadas. Gera PDFs separados, marcas ópticas configuráveis e PLT em escala 1:1.
+ * @ibd-titulo Impressão e corte
+ * @ibd-descricao Monte arte e faca com marcas ópticas e exporte PDF e PLT em escala real.
+ * @ibd-icone ai-impressao-corte
  * @ibd-app illustrator
  * @ibd-versao 1.1.0
  * @ibd-doc docs/folha/README.md

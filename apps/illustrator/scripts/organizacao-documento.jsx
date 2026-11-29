@@ -1,7 +1,8 @@
 /**
  * @ibd-id illustrator/organizacao-documento
- * @ibd-titulo Organizar camadas e pranchetas
- * @ibd-descricao Separa textos, imagens incorporadas, vínculos e gráficos preservando o empilhamento. Renomeia camadas e pranchetas em lote.
+ * @ibd-titulo Organizar documento
+ * @ibd-descricao Separe objetos por tipo e renomeie camadas e pranchetas em lote.
+ * @ibd-icone ai-camadas
  * @ibd-app illustrator
  * @ibd-versao 1.0.0
  * @ibd-tags organização, camadas, pranchetas, nomes, lote, texto, imagens, links, renomear

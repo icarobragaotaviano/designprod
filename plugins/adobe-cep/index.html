@@ -47,20 +47,20 @@
             <option value="">Todas as categorias</option>
           </select>
           <div class="modo-grupo">
-            <button type="button" id="modo-grade" class="modo-btn" title="Grade de iconezinhos" aria-pressed="true">
-              <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="12" y="3" width="5" height="5" rx="1"/><rect x="3" y="12" width="5" height="5" rx="1"/><rect x="12" y="12" width="5" height="5" rx="1"/></svg>
+            <button type="button" id="modo-grade" class="modo-btn" title="Ver em grade" aria-label="Ver em grade" aria-pressed="true">
+              <svg xmlns="http://www.w3.org/2000/svg" height="15" viewBox="0 -960 960 960" width="15" fill="currentColor" aria-hidden="true" focusable="false"><path d="M120-520v-320h320v320H120Zm0 400v-320h320v320H120Zm400-400v-320h320v320H520Zm0 400v-320h320v320H520ZM200-600h160v-160H200v160Zm400 0h160v-160H600v160Zm0 400h160v-160H600v160Zm-400 0h160v-160H200v160Zm400-400Zm0 240Zm-240 0Zm0-240Z"/></svg>
             </button>
-            <button type="button" id="modo-lista" class="modo-btn" title="Lista detalhada" aria-pressed="false">
-              <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 5h10M7 10h10M7 15h10M3 5h1M3 10h1M3 15h1"/></svg>
+            <button type="button" id="modo-lista" class="modo-btn" title="Ver em lista" aria-label="Ver em lista" aria-pressed="false">
+              <svg xmlns="http://www.w3.org/2000/svg" height="15" viewBox="0 -960 960 960" width="15" fill="currentColor" aria-hidden="true" focusable="false"><path d="M360-240h440v-107H360v107ZM160-613h120v-107H160v107Zm0 187h120v-107H160v107Zm0 186h120v-107H160v107Zm200-186h440v-107H360v107Zm0-187h440v-107H360v107ZM160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Z"/></svg>
             </button>
-            <button type="button" id="btn-gerenciar" class="modo-btn modo-btn-gerenciar" title="Mostrar ou ocultar funcoes" aria-pressed="false">
-              <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 10s3.2-5 8-5 8 5 8 5-3.2 5-8 5-8-5-8-5z"/><circle cx="10" cy="10" r="2.2"/></svg>
+            <button type="button" id="btn-gerenciar" class="modo-btn modo-btn-gerenciar" title="Mostrar ou ocultar ferramentas" aria-label="Mostrar ou ocultar ferramentas" aria-pressed="false">
+              <svg xmlns="http://www.w3.org/2000/svg" height="15" viewBox="0 -960 960 960" width="15" fill="currentColor" aria-hidden="true" focusable="false"><path d="M480-320q75 0 127.5-52.5T660-500q0-75-52.5-127.5T480-680q-75 0-127.5 52.5T300-500q0 75 52.5 127.5T480-320Zm0-72q-45 0-76.5-31.5T372-500q0-45 31.5-76.5T480-608q45 0 76.5 31.5T588-500q0 45-31.5 76.5T480-392Zm0 192q-146 0-266-81.5T40-500q54-137 174-218.5T480-800q146 0 266 81.5T920-500q-54 137-174 218.5T480-200Zm0-300Zm0 220q113 0 207.5-59.5T832-500q-50-101-144.5-160.5T480-720q-113 0-207.5 59.5T128-500q50 101 144.5 160.5T480-280Z"/></svg>
               <span class="ocultas-badge" id="ocultas-badge" hidden>0</span>
             </button>
           </div>
         </div>
         <div class="atalhos-ilustrador" id="atalhos-documento" hidden>
-          <button type="button" data-script="illustrator/organizacao-documento">Organizar camadas e pranchetas</button>
+          <button type="button" data-script="illustrator/organizacao-documento">Organizar documento</button>
           <button type="button" data-script="illustrator/retangulo-prancheta">Retângulo da prancheta</button>
           <button type="button" data-script="illustrator/preflight-digital">Preflight digital</button>
         </div>
@@ -70,11 +70,12 @@
       <section id="folha-painel" class="vista-cep folha-painel" aria-labelledby="folha-titulo" hidden>
         <div class="folha-conteudo">
           <div class="atalhos-ilustrador" id="atalhos-imposicao" hidden>
-            <button type="button" data-script="illustrator/imposicao-livretos">Imposição de livretos</button>
+            <button type="button" data-script="illustrator/imposicao-livretos">Livretos</button>
             <button type="button" data-script="illustrator/imposicao-frente-verso">Frente e verso</button>
           </div>
           <p id="status-imposicao" class="status-atalho" role="status" hidden></p>
-          <h2 id="folha-titulo">Montagem de peças</h2>
+          <h2 id="folha-titulo"><span id="icone-folha"></span> Folha</h2>
+          <p class="folha-descricao">Monte peças avulsas na folha de máquina.</p>
           <div class="folha-layout">
             <form id="folha-form" class="folha-parametros">
               <fieldset class="folha-bloco">

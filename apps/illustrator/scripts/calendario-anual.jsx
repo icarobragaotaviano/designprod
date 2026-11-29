@@ -1,7 +1,8 @@
 /**
  * @ibd-id illustrator/calendario-anual
- * @ibd-titulo Calendário anual
- * @ibd-descricao Gera calendários de mesa, parede e bolso com folha, margens, tipografia, destaques, feriados e rodapés por mês configuráveis.
+ * @ibd-titulo Calendários
+ * @ibd-descricao Gere calendários de mesa, parede ou bolso com feriados e rodapés editáveis.
+ * @ibd-icone ai-calendario
  * @ibd-app illustrator
  * @ibd-versao 2.0.1
  * @ibd-tags calendário, folhinha, wire-o, calendário de mesa, cartão, feriados, rodapé

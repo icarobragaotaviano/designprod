@@ -1,7 +1,8 @@
 /**
  * @ibd-id illustrator/preflight-digital
  * @ibd-titulo Preflight digital
- * @ibd-descricao Audita pranchetas para produção digital, estima cliques, localiza ocorrências, aplica correções escolhidas e fecha PDF/X com relatório.
+ * @ibd-descricao Audite cores por prancheta e feche PDF/X com relatório de pré-impressão.
+ * @ibd-icone ai-preflight-digital
  * @ibd-app illustrator
  * @ibd-versao 1.0.0
  * @ibd-tags preflight, digital, konica minolta, ricoh, k-only, quinta cor, pdfx, rip

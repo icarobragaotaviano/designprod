@@ -1,7 +1,8 @@
 /**
  * @ibd-id illustrator/preflight-express
- * @ibd-titulo Preflight express
- * @ibd-descricao Revisa preto composto em textos pequenos, códigos de barras e traços finos. Converte tipografia em curvas em uma cópia AI.
+ * @ibd-titulo Preflight rápido
+ * @ibd-descricao Corrija preto composto em elementos finos e converta texto em curvas em uma cópia AI.
+ * @ibd-icone ai-preflight-rapido
  * @ibd-app illustrator
  * @ibd-versao 1.0.0
  * @ibd-tags preflight, preto, CMYK, overprint, tipografia, curvas

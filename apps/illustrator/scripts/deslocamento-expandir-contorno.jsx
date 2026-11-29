@@ -1,7 +1,8 @@
 /**
  * @ibd-id illustrator/deslocamento-expandir-contorno
- * @ibd-titulo Gerar contorno deslocado e expandido
- * @ibd-descricao Aplica Offset Path XML (positivo ou negativo), expande aparência, unifica com Pathfinder opcional, limpa preenchimento e aplica traço CMYK ou RGB.
+ * @ibd-titulo Deslocar contorno
+ * @ibd-descricao Desloque e expanda o contorno da seleção com valor positivo ou negativo.
+ * @ibd-icone ai-offset
  * @ibd-app illustrator
  * @ibd-versao 1.0.0
  * @ibd-tags offset, deslocamento, contorno, faca, sangria, expand

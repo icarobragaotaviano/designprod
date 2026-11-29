@@ -1,7 +1,8 @@
 /**
  * @ibd-id illustrator/gabaritos-pre-impressao
- * @ibd-titulo Gabaritos de pré-impressão
- * @ibd-descricao Cria formas no corte ou na sangria, pranchetas em lote, faca de capa dura com lombada e guias de encadernação.
+ * @ibd-titulo Gabaritos
+ * @ibd-descricao Crie pranchetas em lote, formas com sangria, capas duras e guias de encadernação.
+ * @ibd-icone ai-gabaritos
  * @ibd-app illustrator
  * @ibd-versao 1.0.1
  * @ibd-tags gabarito, prancheta, capa dura, faca, lombada, wire-o, espiral, sangria

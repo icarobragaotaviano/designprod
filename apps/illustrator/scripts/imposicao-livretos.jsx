@@ -1,7 +1,8 @@
 /**
  * @ibd-id illustrator/imposicao-livretos
- * @ibd-titulo Imposição de livretos
- * @ibd-descricao Monta cadernos de grampo canoa com frente e verso, páginas em branco, sangria e marcas de refilo e dobra.
+ * @ibd-titulo Livretos
+ * @ibd-descricao Monte livretos de grampo canoa com páginas em branco e marcas de dobra.
+ * @ibd-icone ai-livreto
  * @ibd-app illustrator
  * @ibd-versao 1.0.0
  * @ibd-tags imposição, livreto, frente e verso, dobra, sangria, refilo

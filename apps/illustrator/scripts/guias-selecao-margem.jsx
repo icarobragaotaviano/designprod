@@ -1,7 +1,8 @@
 /**
  * @ibd-id illustrator/guias-selecao-margem
- * @ibd-titulo Criar guias externas pela seleção
- * @ibd-descricao Calcula os limites combinados dos objetos selecionados e cria guias externas com a margem informada (mm, cm, px, in ou pt) em camada separada.
+ * @ibd-titulo Guias da seleção
+ * @ibd-descricao Crie guias externas ao redor dos objetos selecionados, com recuo ajustável.
+ * @ibd-icone ai-guias-selecao
  * @ibd-app illustrator
  * @ibd-versao 1.0.1
  * @ibd-tags guias, margem, selecao, arte-final

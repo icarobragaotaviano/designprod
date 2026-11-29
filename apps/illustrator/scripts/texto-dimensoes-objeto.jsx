@@ -1,7 +1,8 @@
 /**
  * @ibd-id illustrator/texto-dimensoes-objeto
- * @ibd-titulo Cotar dimensões da seleção em texto
- * @ibd-descricao Calcula a caixa delimitadora dos objetos selecionados, converte para mm, cm, m, px, in ou pt e cria texto L × A na camada 01_TEXTOS.
+ * @ibd-titulo Cotar seleção
+ * @ibd-descricao Insira a largura e a altura da seleção como texto na unidade escolhida.
+ * @ibd-icone ai-cotas
  * @ibd-app illustrator
  * @ibd-versao 1.0.0
  * @ibd-tags dimensoes, medida, texto, cota, producao

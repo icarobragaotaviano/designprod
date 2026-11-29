@@ -1,7 +1,8 @@
 /**
  * @ibd-id illustrator/estruturas-calendario
  * @ibd-titulo Estruturas de calendário
- * @ibd-descricao Planifica cavaletes, tendas e cartelas com facas spot, vinco, trava de encaixe, bases empastadas e miolo Wire-o tombado.
+ * @ibd-descricao Gere facas, vincos e encaixes para cavaletes, tendas e cartelas.
+ * @ibd-icone ai-estruturas
  * @ibd-app illustrator
  * @ibd-versao 1.0.0
  * @ibd-tags calendário, cavalete, faca, vinco, vira, wire-o, tenda, encaixe, fibra, pôster

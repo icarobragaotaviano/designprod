@@ -8,6 +8,7 @@
  */
 import zlib from 'node:zlib';
 import { crc32 } from './zip.mjs';
+import { iconesIllustrator } from './icones-illustrator.mjs';
 
 export const PALETA_ICONES = [
   { nome: 'Ouro IBD', hex: '#f0c419', fundo: '#242014' },
@@ -23,6 +24,7 @@ export const PALETA_ICONES = [
  * quanto rasterizadas por software para PNG e ICO em Node puro.
  */
 export const ICONES = {
+  ...iconesIllustrator,
   'guia-interna': {
     rotulo: 'Margem de segurança',
     cor: '#68a8e8',

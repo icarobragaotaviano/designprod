@@ -1,7 +1,8 @@
 /**
  * @ibd-id illustrator/margem-seguranca-guias
- * @ibd-titulo Criar margem de segurança interna (guias)
- * @ibd-descricao Cria retângulos-guia internos na camada 06_GUIAS com a distância escolhida (mm, cm, px, in ou pt) para dentro da prancheta ativa ou de todas.
+ * @ibd-titulo Margem de segurança
+ * @ibd-descricao Crie guias internas na prancheta ativa ou no documento inteiro.
+ * @ibd-icone ai-margem
  * @ibd-app illustrator
  * @ibd-versao 1.0.0
  * @ibd-tags guias, margem, seguranca, prancheta, acabamento

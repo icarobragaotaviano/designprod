@@ -197,11 +197,11 @@
     },
     {
       "id": "illustrator/caderno-parametrico",
-      "titulo": "Caderno paramétrico",
-      "descricao": "Gera capa, miolo paginado pautado, quadriculado, pontilhado ou livre com tipografia, cor e reservas de encadernação.",
+      "titulo": "Cadernos",
+      "descricao": "Gere capa e miolo paginado com pauta, grade, pontos ou páginas livres.",
       "app": "illustrator",
       "tipo": "script",
-      "icone": "acao",
+      "icone": "ai-caderno",
       "arquivo": "apps/illustrator/scripts/caderno-parametrico.jsx",
       "versao": "1.0.0",
       "tags": [
@@ -220,11 +220,11 @@
     },
     {
       "id": "illustrator/calendario-anual",
-      "titulo": "Calendário anual",
-      "descricao": "Gera calendários de mesa, parede e bolso com folha, margens, tipografia, destaques, feriados e rodapés por mês configuráveis.",
+      "titulo": "Calendários",
+      "descricao": "Gere calendários de mesa, parede ou bolso com feriados e rodapés editáveis.",
       "app": "illustrator",
       "tipo": "script",
-      "icone": "acao",
+      "icone": "ai-calendario",
       "arquivo": "apps/illustrator/scripts/calendario-anual.jsx",
       "versao": "2.0.1",
       "tags": [
@@ -242,11 +242,11 @@
     },
     {
       "id": "illustrator/criar-papel-padrao",
-      "titulo": "Criar documento ou prancheta em papel padrão",
-      "descricao": "Cria novo documento, nova prancheta ou redimensiona a prancheta ativa nos papéis padrão Nobel (T9, T8, T4) e formatos gráficos/ISO (A4, A5, A3, SRA3 e outros).",
+      "titulo": "Papel padrão",
+      "descricao": "Crie documentos ou pranchetas e ajuste a prancheta ativa a A4, SRA3, T4 e T8.",
       "app": "illustrator",
       "tipo": "script",
-      "icone": "papel",
+      "icone": "ai-papel",
       "arquivo": "apps/illustrator/scripts/criar-papel-padrao.jsx",
       "versao": "1.0.0",
       "tags": [
@@ -266,11 +266,11 @@
     },
     {
       "id": "illustrator/criar-peca-padrao",
-      "titulo": "Criar peça gráfica padrão",
-      "descricao": "Cria documento, prancheta ou molde vetorial nas medidas das peças mais comuns (cartão 90×50, panfletos 140×100, 140×200, 100×150, A4, A5, tags, etiquetas e outras).",
+      "titulo": "Peças padrão",
+      "descricao": "Crie pranchetas ou moldes para cartões, panfletos, tags e etiquetas.",
       "app": "illustrator",
       "tipo": "script",
-      "icone": "peca",
+      "icone": "ai-peca",
       "arquivo": "apps/illustrator/scripts/criar-peca-padrao.jsx",
       "versao": "1.0.0",
       "tags": [
@@ -287,11 +287,11 @@
     },
     {
       "id": "illustrator/deslocamento-expandir-contorno",
-      "titulo": "Gerar contorno deslocado e expandido",
-      "descricao": "Aplica Offset Path XML (positivo ou negativo), expande aparência, unifica com Pathfinder opcional, limpa preenchimento e aplica traço CMYK ou RGB.",
+      "titulo": "Deslocar contorno",
+      "descricao": "Desloque e expanda o contorno da seleção com valor positivo ou negativo.",
       "app": "illustrator",
       "tipo": "script",
-      "icone": "contorno-offset",
+      "icone": "ai-offset",
       "arquivo": "apps/illustrator/scripts/deslocamento-expandir-contorno.jsx",
       "versao": "1.0.0",
       "tags": [
@@ -308,11 +308,11 @@
     },
     {
       "id": "illustrator/enobrecimento",
-      "titulo": "Enobrecimento e prova de registro",
-      "descricao": "Prepara máscaras spot com sobreimpressão para verniz ou hot stamping e exporta arte CMYK, prova magenta e máscara K100 em um PDF.",
+      "titulo": "Verniz e hot stamping",
+      "descricao": "Prepare a máscara spot e exporte arte, prova de registro e máscara K100.",
       "app": "illustrator",
       "tipo": "script",
-      "icone": "acao",
+      "icone": "ai-verniz",
       "arquivo": "apps/illustrator/scripts/enobrecimento.jsx",
       "versao": "1.0.0",
       "tags": [
@@ -331,10 +331,10 @@
     {
       "id": "illustrator/estruturas-calendario",
       "titulo": "Estruturas de calendário",
-      "descricao": "Planifica cavaletes, tendas e cartelas com facas spot, vinco, trava de encaixe, bases empastadas e miolo Wire-o tombado.",
+      "descricao": "Gere facas, vincos e encaixes para cavaletes, tendas e cartelas.",
       "app": "illustrator",
       "tipo": "script",
-      "icone": "acao",
+      "icone": "ai-estruturas",
       "arquivo": "apps/illustrator/scripts/estruturas-calendario.jsx",
       "versao": "1.0.0",
       "tags": [
@@ -355,11 +355,11 @@
     },
     {
       "id": "illustrator/exportar-pranchetas",
-      "titulo": "Exportar pranchetas em lote",
-      "descricao": "Exporta cada prancheta selecionada ou todas em arquivos PNG, JPG ou PDF individuais usando o nome da prancheta e salvando as preferências.",
+      "titulo": "Exportar pranchetas",
+      "descricao": "Salve pranchetas individuais em PNG, JPG ou PDF com seus próprios nomes.",
       "app": "illustrator",
       "tipo": "script",
-      "icone": "exportar",
+      "icone": "ai-exportar",
       "arquivo": "apps/illustrator/scripts/exportar-pranchetas.jsx",
       "versao": "1.0.0",
       "tags": [
@@ -372,11 +372,11 @@
     },
     {
       "id": "illustrator/gabaritos-pre-impressao",
-      "titulo": "Gabaritos de pré-impressão",
-      "descricao": "Cria formas no corte ou na sangria, pranchetas em lote, faca de capa dura com lombada e guias de encadernação.",
+      "titulo": "Gabaritos",
+      "descricao": "Crie pranchetas em lote, formas com sangria, capas duras e guias de encadernação.",
       "app": "illustrator",
       "tipo": "script",
-      "icone": "acao",
+      "icone": "ai-gabaritos",
       "arquivo": "apps/illustrator/scripts/gabaritos-pre-impressao.jsx",
       "versao": "1.0.1",
       "tags": [
@@ -395,11 +395,11 @@
     },
     {
       "id": "illustrator/guias-selecao-margem",
-      "titulo": "Criar guias externas pela seleção",
-      "descricao": "Calcula os limites combinados dos objetos selecionados e cria guias externas com a margem informada (mm, cm, px, in ou pt) em camada separada.",
+      "titulo": "Guias da seleção",
+      "descricao": "Crie guias externas ao redor dos objetos selecionados, com recuo ajustável.",
       "app": "illustrator",
       "tipo": "script",
-      "icone": "guia-externa",
+      "icone": "ai-guias-selecao",
       "arquivo": "apps/illustrator/scripts/guias-selecao-margem.jsx",
       "versao": "1.0.1",
       "tags": [
@@ -414,11 +414,11 @@
     },
     {
       "id": "illustrator/imposicao-frente-verso",
-      "titulo": "Imposição frente e verso",
-      "descricao": "Repete pares de pranchetas em uma grade alinhada, com virada lateral ou pelo topo e marcas de refilo.",
+      "titulo": "Frente e verso",
+      "descricao": "Monte pares de pranchetas em grade com virada lateral ou pelo topo.",
       "app": "illustrator",
       "tipo": "script",
-      "icone": "acao",
+      "icone": "ai-duplex",
       "arquivo": "apps/illustrator/scripts/imposicao-frente-verso.jsx",
       "versao": "1.0.0",
       "tags": [
@@ -435,11 +435,11 @@
     },
     {
       "id": "illustrator/imposicao-livretos",
-      "titulo": "Imposição de livretos",
-      "descricao": "Monta cadernos de grampo canoa com frente e verso, páginas em branco, sangria e marcas de refilo e dobra.",
+      "titulo": "Livretos",
+      "descricao": "Monte livretos de grampo canoa com páginas em branco e marcas de dobra.",
       "app": "illustrator",
       "tipo": "script",
-      "icone": "acao",
+      "icone": "ai-livreto",
       "arquivo": "apps/illustrator/scripts/imposicao-livretos.jsx",
       "versao": "1.0.0",
       "tags": [
@@ -456,11 +456,11 @@
     },
     {
       "id": "illustrator/impressao-e-corte",
-      "titulo": "Montagem para impressão e corte",
-      "descricao": "Repete arte e faca em duas pranchetas sincronizadas. Gera PDFs separados, marcas ópticas configuráveis e PLT em escala 1:1.",
+      "titulo": "Impressão e corte",
+      "descricao": "Monte arte e faca com marcas ópticas e exporte PDF e PLT em escala real.",
       "app": "illustrator",
       "tipo": "script",
-      "icone": "acao",
+      "icone": "ai-impressao-corte",
       "arquivo": "apps/illustrator/scripts/impressao-e-corte.jsx",
       "versao": "1.1.0",
       "tags": [
@@ -479,11 +479,11 @@
     },
     {
       "id": "illustrator/marcas-corte-vinco",
-      "titulo": "Marcas externas de corte e vinco",
-      "descricao": "Cria marcas de corte com afastamento paramétrico e testemunhas tracejadas de vinco fora da sangria, em prancheta de máquina.",
+      "titulo": "Corte e vinco",
+      "descricao": "Crie marcas de corte e testemunhas de vinco fora da sangria.",
       "app": "illustrator",
       "tipo": "script",
-      "icone": "acao",
+      "icone": "ai-corte-vinco",
       "arquivo": "apps/illustrator/scripts/marcas-corte-vinco.jsx",
       "versao": "1.0.0",
       "tags": [
@@ -500,11 +500,11 @@
     },
     {
       "id": "illustrator/margem-seguranca-guias",
-      "titulo": "Criar margem de segurança interna (guias)",
-      "descricao": "Cria retângulos-guia internos na camada 06_GUIAS com a distância escolhida (mm, cm, px, in ou pt) para dentro da prancheta ativa ou de todas.",
+      "titulo": "Margem de segurança",
+      "descricao": "Crie guias internas na prancheta ativa ou no documento inteiro.",
       "app": "illustrator",
       "tipo": "script",
-      "icone": "guia-interna",
+      "icone": "ai-margem",
       "arquivo": "apps/illustrator/scripts/margem-seguranca-guias.jsx",
       "versao": "1.0.0",
       "tags": [
@@ -520,11 +520,11 @@
     },
     {
       "id": "illustrator/organizacao-documento",
-      "titulo": "Organizar camadas e pranchetas",
-      "descricao": "Separa textos, imagens incorporadas, vínculos e gráficos preservando o empilhamento. Renomeia camadas e pranchetas em lote.",
+      "titulo": "Organizar documento",
+      "descricao": "Separe objetos por tipo e renomeie camadas e pranchetas em lote.",
       "app": "illustrator",
       "tipo": "script",
-      "icone": "acao",
+      "icone": "ai-camadas",
       "arquivo": "apps/illustrator/scripts/organizacao-documento.jsx",
       "versao": "1.0.0",
       "tags": [
@@ -545,10 +545,10 @@
     {
       "id": "illustrator/preflight-digital",
       "titulo": "Preflight digital",
-      "descricao": "Audita pranchetas para produção digital, estima cliques, localiza ocorrências, aplica correções escolhidas e fecha PDF/X com relatório.",
+      "descricao": "Audite cores por prancheta e feche PDF/X com relatório de pré-impressão.",
       "app": "illustrator",
       "tipo": "script",
-      "icone": "auditoria",
+      "icone": "ai-preflight-digital",
       "arquivo": "apps/illustrator/scripts/preflight-digital.jsx",
       "versao": "1.0.0",
       "tags": [
@@ -567,11 +567,11 @@
     },
     {
       "id": "illustrator/preflight-express",
-      "titulo": "Preflight express",
-      "descricao": "Revisa preto composto em textos pequenos, códigos de barras e traços finos. Converte tipografia em curvas em uma cópia AI.",
+      "titulo": "Preflight rápido",
+      "descricao": "Corrija preto composto em elementos finos e converta texto em curvas em uma cópia AI.",
       "app": "illustrator",
       "tipo": "script",
-      "icone": "auditoria",
+      "icone": "ai-preflight-rapido",
       "arquivo": "apps/illustrator/scripts/preflight-express.jsx",
       "versao": "1.0.0",
       "tags": [
@@ -589,10 +589,10 @@
     {
       "id": "illustrator/retangulo-prancheta",
       "titulo": "Retângulo da prancheta",
-      "descricao": "Cria com um clique um retângulo editável, sem preenchimento e alinhado às quatro bordas da prancheta ativa.",
+      "descricao": "Crie um retângulo editável e sem preenchimento no tamanho da prancheta ativa.",
       "app": "illustrator",
       "tipo": "script",
-      "icone": "acao",
+      "icone": "ai-retangulo",
       "arquivo": "apps/illustrator/scripts/retangulo-prancheta.jsx",
       "versao": "1.0.0",
       "tags": [
@@ -610,11 +610,11 @@
     },
     {
       "id": "illustrator/texto-dimensoes-objeto",
-      "titulo": "Cotar dimensões da seleção em texto",
-      "descricao": "Calcula a caixa delimitadora dos objetos selecionados, converte para mm, cm, m, px, in ou pt e cria texto L × A na camada 01_TEXTOS.",
+      "titulo": "Cotar seleção",
+      "descricao": "Insira a largura e a altura da seleção como texto na unidade escolhida.",
       "app": "illustrator",
       "tipo": "script",
-      "icone": "cotas",
+      "icone": "ai-cotas",
       "arquivo": "apps/illustrator/scripts/texto-dimensoes-objeto.jsx",
       "versao": "1.0.0",
       "tags": [

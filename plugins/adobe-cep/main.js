@@ -40,6 +40,7 @@
     }
 
     window.IBDIniciarFolha(cs);
+    document.getElementById('icone-folha').innerHTML = icones.iconeSvg('ai-folha', null, 20);
     abrirFerramentas.addEventListener('click', function () { mostrarFolha(false); });
     abrirFolha.addEventListener('click', function () { mostrarFolha(true); });
     document.getElementById('vistas-painel').hidden = false;
@@ -216,6 +217,11 @@
       botao.hidden = !arquivo;
       if (!arquivo) return;
       bloco.hidden = false;
+      botao.title = arquivo.descricao;
+      botao.innerHTML = icones.iconeSvg(arquivo.icone, null, 17);
+      var rotulo = document.createElement('span');
+      rotulo.textContent = arquivo.titulo;
+      botao.appendChild(rotulo);
       botao.onclick = function () {
         executar(arquivo, mensagem ? function (texto, tipo) {
           mensagem.hidden = false;
@@ -381,16 +387,14 @@
         topo.appendChild(badge);
         topo.appendChild(criarEstrela(f));
         tile.appendChild(topo);
-        var nm = document.createElement('div');
+        var nm = document.createElement('button');
+        nm.type = 'button';
         nm.className = 'tile-titulo';
         nm.textContent = tituloCurto(f.titulo);
         tile.appendChild(nm);
         var pe = document.createElement('div');
-        pe.className = 'tile-pe';
-        var tp = document.createElement('span');
-        tp.className = 'etiqueta-mini';
-        tp.textContent = 'JSX';
-        pe.appendChild(tp);
+        pe.className = f.app === 'illustrator' ? 'tile-descricao' : 'etiqueta-mini';
+        pe.textContent = f.app === 'illustrator' ? f.descricao : 'JSX';
         tile.appendChild(pe);
         tile.onclick = function () { executar(f); };
         elLista.appendChild(tile);

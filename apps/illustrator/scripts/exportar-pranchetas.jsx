@@ -1,7 +1,8 @@
 /**
  * @ibd-id illustrator/exportar-pranchetas
- * @ibd-titulo Exportar pranchetas em lote
- * @ibd-descricao Exporta cada prancheta selecionada ou todas em arquivos PNG, JPG ou PDF individuais usando o nome da prancheta e salvando as preferências.
+ * @ibd-titulo Exportar pranchetas
+ * @ibd-descricao Salve pranchetas individuais em PNG, JPG ou PDF com seus próprios nomes.
+ * @ibd-icone ai-exportar
  * @ibd-app illustrator
  * @ibd-versao 1.0.0
  * @ibd-tags export, pranchetas, lote

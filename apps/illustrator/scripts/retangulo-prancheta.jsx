@@ -1,7 +1,8 @@
 /**
  * @ibd-id illustrator/retangulo-prancheta
  * @ibd-titulo Retângulo da prancheta
- * @ibd-descricao Cria com um clique um retângulo editável, sem preenchimento e alinhado às quatro bordas da prancheta ativa.
+ * @ibd-descricao Crie um retângulo editável e sem preenchimento no tamanho da prancheta ativa.
+ * @ibd-icone ai-retangulo
  * @ibd-app illustrator
  * @ibd-versao 1.0.0
  * @ibd-tags retângulo, forma, prancheta, centralizar, corte, trimbox, gabarito

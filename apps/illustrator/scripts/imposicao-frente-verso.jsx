@@ -1,7 +1,8 @@
 /**
  * @ibd-id illustrator/imposicao-frente-verso
- * @ibd-titulo Imposição frente e verso
- * @ibd-descricao Repete pares de pranchetas em uma grade alinhada, com virada lateral ou pelo topo e marcas de refilo.
+ * @ibd-titulo Frente e verso
+ * @ibd-descricao Monte pares de pranchetas em grade com virada lateral ou pelo topo.
+ * @ibd-icone ai-duplex
  * @ibd-app illustrator
  * @ibd-versao 1.0.0
  * @ibd-tags imposição, livreto, frente e verso, dobra, sangria, refilo

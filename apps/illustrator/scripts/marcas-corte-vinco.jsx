@@ -1,7 +1,8 @@
 /**
  * @ibd-id illustrator/marcas-corte-vinco
- * @ibd-titulo Marcas externas de corte e vinco
- * @ibd-descricao Cria marcas de corte com afastamento paramétrico e testemunhas tracejadas de vinco fora da sangria, em prancheta de máquina.
+ * @ibd-titulo Corte e vinco
+ * @ibd-descricao Crie marcas de corte e testemunhas de vinco fora da sangria.
+ * @ibd-icone ai-corte-vinco
  * @ibd-app illustrator
  * @ibd-versao 1.0.0
  * @ibd-tags corte, vinco, sangria, marcas, refile, guilhotina

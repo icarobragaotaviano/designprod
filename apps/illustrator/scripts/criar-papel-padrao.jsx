@@ -1,7 +1,8 @@
 /**
  * @ibd-id illustrator/criar-papel-padrao
- * @ibd-titulo Criar documento ou prancheta em papel padrão
- * @ibd-descricao Cria novo documento, nova prancheta ou redimensiona a prancheta ativa nos papéis padrão Nobel (T9, T8, T4) e formatos gráficos/ISO (A4, A5, A3, SRA3 e outros).
+ * @ibd-titulo Papel padrão
+ * @ibd-descricao Crie documentos ou pranchetas e ajuste a prancheta ativa a A4, SRA3, T4 e T8.
+ * @ibd-icone ai-papel
  * @ibd-app illustrator
  * @ibd-versao 1.0.0
  * @ibd-tags papel, nobel, prancheta, documento, formato, a4, a5, t4, t8, t9

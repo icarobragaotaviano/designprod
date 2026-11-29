@@ -7,7 +7,7 @@ export const modulos = [
         dados: [['Prancheta', '100 × 150 mm'], ['Sangria', '3 mm por lado'], ['Forma gerada', '106 × 156 mm']],
         passos: [
           ['Ative a prancheta', 'Abra o arquivo e selecione a prancheta de 100 × 150 mm no painel Pranchetas.'],
-          ['Escolha o limite', 'Em Gabaritos de pré-impressão, selecione Forma na prancheta. Escolha Sangria (BleedBox), informe 3 mm e selecione Fundo chapado.'],
+          ['Escolha o limite', 'Em Gabaritos, selecione Forma na prancheta. Escolha Sangria (BleedBox), informe 3 mm e selecione Fundo chapado.'],
           ['Crie e ajuste o fundo', 'Clique em Criar forma. No painel Transformar, confira 106 × 156 mm. Aplique a cor do trabalho e coloque a camada atrás da arte.']
         ],
         checagem: 'A prancheta continua com 100 × 150 mm. Use Corte (TrimBox) para obter um retângulo no tamanho final.'
@@ -17,7 +17,7 @@ export const modulos = [
         uso: 'Prepare seis pranchetas T8 para lâminas promocionais.',
         dados: [['Formato', 'T8 · 238 × 328 mm'], ['Grade', '3 colunas × 2 linhas'], ['Intervalo', '8 mm']],
         passos: [
-          ['Abra a configuração do lote', 'Em Gabaritos de pré-impressão, selecione Pranchetas em lote e clique em Continuar.'],
+          ['Abra a configuração do lote', 'Em Gabaritos, selecione Pranchetas em lote e clique em Continuar.'],
           ['Preencha formato e grade', 'Selecione T8 e orientação Original. Informe 6 pranchetas, 3 colunas e intervalo de 8 mm.'],
           ['Confira o novo documento', 'Clique em Criar e abra Janela → Pranchetas. Verifique os seis itens, com a primeira linha da esquerda para a direita.']
         ],
@@ -40,7 +40,7 @@ export const modulos = [
         dados: [['Prancheta', '210 × 150 mm'], ['Borda', 'Superior'], ['Recuo', '15 mm']],
         passos: [
           ['Ative a face do calendário', 'Escolha a prancheta que receberá a furação.'],
-          ['Defina o lado do acabamento', 'Em Gabaritos de pré-impressão, selecione Guia Wire-o / espiral. Informe borda Superior e recuo de 15 mm. Clique em Criar guia.'],
+          ['Defina o lado do acabamento', 'Em Gabaritos, selecione Guia Wire-o / espiral. Informe borda Superior e recuo de 15 mm. Clique em Criar guia.'],
           ['Revise a composição', 'Mantenha logotipo, datas e títulos abaixo da guia. Se ela estiver oculta, use Exibir → Guias → Mostrar guias.']
         ],
         checagem: 'A guia fica em uma camada bloqueada e não imprimível. Combine a margem com a posição real da furação.'
@@ -55,7 +55,7 @@ export const modulos = [
         dados: [['Preto de entrada', 'C40 M35 Y30 K100'], ['Preto de saída', 'C0 M0 Y0 K100'], ['Limite de traço', '0,75 pt']],
         passos: [
           ['Prepare a seleção', 'Trabalhe em um documento CMYK. No painel Camadas, nomeie o grupo vetorial do código como EAN ou Código de barras.'],
-          ['Analise os objetos', 'Em Preflight express, escolha Higienizar preto. Defina 0,75 pt como espessura máxima e use Documento ou Seleção. Clique em Analisar.'],
+          ['Analise os objetos', 'Em Preflight rápido, escolha Higienizar preto. Defina 0,75 pt como espessura máxima e use Documento ou Seleção. Clique em Analisar.'],
           ['Aplique e inspecione', 'Revise a contagem no diálogo e confirme. Abra Janela → Atributos e confira a sobreimpressão de preenchimento ou traçado. Na Visualização de separações, confira a chapa K.']
         ],
         checagem: 'O script avalia texto abaixo de 24 pt e preto de quatro tintas com K ≥ 80% e diferença máxima de 35 pontos entre C, M e Y. Para códigos, o nome do objeto ou do grupo é usado na identificação.'
@@ -66,7 +66,7 @@ export const modulos = [
         dados: [['Origem', 'convite-editavel.ai'], ['Saída', 'convite-curvas.ai'], ['Escopo', 'Todas as pranchetas']],
         passos: [
           ['Salve o documento editável', 'Conclua as revisões no AI. Confira se todas as fontes abriram e se o texto cabe nas caixas.'],
-          ['Converta em uma cópia', 'Em Preflight express, escolha Converter tipografia em curvas. Salve com um novo nome, como convite-curvas.ai.'],
+          ['Converta em uma cópia', 'Em Preflight rápido, escolha Converter tipografia em curvas. Salve com um novo nome, como convite-curvas.ai.'],
           ['Inspecione as duas faces', 'Na cópia, selecione um título com a ferramenta Seleção direta. Confira os pontos de ancoragem. Reabra o original para futuras revisões.']
         ],
         checagem: 'Caixas em camadas ocultas ou bloqueadas também são processadas. Se o script sinalizar texto excedente ou encadeado, revise a composição e execute novamente.'
@@ -185,7 +185,7 @@ export const modulos = [
         dados: [['Grade', '2 colunas × 4 linhas'], ['Sangria', '2 mm'], ['Arquivos', 'IMPRESSAO.pdf · FACA.pdf · CORTE.plt']],
         passos: [
           ['Separe a arte e a faca', 'Abra um documento CMYK. Agrupe a arte já sangrada com 2 mm. Selecione a arte e o traçado fechado separado, nomeado FACA ou CutContour.'],
-          ['Configure a folha e a leitura', 'Abra Montagem para impressão e corte. Informe 320 × 450 mm, margem 10 mm, grade 2 × 4 e intervalo 4 mm. Escolha Arte já sangrada. Use a origem e o padrão de marcas do seu equipamento. Para pontos redondos, escolha Círculos sólidos e informe o diâmetro. O padrão inicial é 5 mm.'],
+          ['Configure a folha e a leitura', 'Abra Impressão e corte. Informe 320 × 450 mm, margem 10 mm, grade 2 × 4 e intervalo 4 mm. Escolha Arte já sangrada. Use a origem e o padrão de marcas do seu equipamento. Para pontos redondos, escolha Círculos sólidos e informe o diâmetro. O padrão inicial é 5 mm.'],
           ['Valide os três arquivos', 'Clique em Gerar arquivos e selecione a pasta de saída. Compare a arte e a faca nos dois PDFs. Importe CORTE.plt a 100% e confira orientação, origem e medida antes da leitura óptica.']
         ],
         checagem: 'A arte e a faca compartilham as posições. A passagem em máquina depende da origem e do padrão de marcas aceitos pela plotter.'

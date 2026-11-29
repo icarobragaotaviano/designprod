@@ -71,7 +71,7 @@ A homologação no RIP da gráfica segue pendente. Na fila de prova, use a confi
 
 Abra um documento CMYK. Selecione a arte ou o grupo de impressão. Para uma faca personalizada, selecione também o traçado fechado ou composto, separado da arte, e identifique-o como `FACA` ou `CutContour`. Com apenas a arte selecionada, a ferramenta usa uma faca retangular.
 
-No painel **IBD Ferramentas → Ferramentas**, procure **Montagem para impressão e corte**. Informe o formato da folha, a margem e a grade. Use zero em colunas ou linhas para o cálculo automático daquele eixo. A reserva das marcas ópticas pode aumentar a margem efetiva.
+No painel **IBD Ferramentas → Ferramentas**, procure **Impressão e corte**. Informe o formato da folha, a margem e a grade. Use zero em colunas ou linhas para o cálculo automático daquele eixo. A reserva das marcas ópticas pode aumentar a margem efetiva.
 
 - **Estender fundo vetorial** aplica Offset Path sob a arte. Em um grupo, o fundo deve ser um único traçado vetorial chamado `Fundo`, preenchido, fechado e alinhado ao contorno da faca. Confira visualmente a cobertura da sangria em toda a peça.
 - **Arte já sangrada** usa a sangria existente. Para faca retangular, o corte recua o valor informado nos quatro lados. Para faca personalizada, selecione o traçado no tamanho final.
@@ -94,11 +94,11 @@ Abra **IBD Ferramentas → Ferramentas** e procure pelo nome do módulo. Cada sc
 
 | Ferramenta | Operações |
 | --- | --- |
-| Gabaritos de pré-impressão | Retângulo da prancheta no corte ou na sangria, lote de pranchetas, lombada e capa dura com canaletas e vira, guia de Wire-o e espiral |
-| Preflight express | Conversão de preto composto para K100 em textos abaixo de 24 pt, códigos de barras identificados e traços finos, com sobreimpressão. Conversão de tipografia em curvas em uma cópia AI |
-| Marcas externas de corte e vinco | Marcas de corte e testemunhas tracejadas fora da sangria. Prancheta expandida para exportação da folha de máquina |
-| Enobrecimento e prova de registro | Máscara vetorial em `Verniz_UV` ou `Hot_Stamp` com sobreimpressão. PDF de três páginas a partir da prancheta ativa |
-| Calendário anual | Mesa com capa, 12 meses e contracapa em 14 faces, folhinha de parede com bloco inferior e cartão de bolso de 90 × 50 mm em duas faces |
+| Gabaritos | Retângulo da prancheta no corte ou na sangria, lote de pranchetas, lombada e capa dura com canaletas e vira, guia de Wire-o e espiral |
+| Preflight rápido | Conversão de preto composto para K100 em textos abaixo de 24 pt, códigos de barras identificados e traços finos, com sobreimpressão. Conversão de tipografia em curvas em uma cópia AI |
+| Corte e vinco | Marcas de corte e testemunhas tracejadas fora da sangria. Prancheta expandida para exportação da folha de máquina |
+| Verniz e hot stamping | Máscara vetorial em `Verniz_UV` ou `Hot_Stamp` com sobreimpressão. PDF de três páginas a partir da prancheta ativa |
+| Calendários | Mesa com capa, 12 meses e contracapa em 14 faces, folhinha de parede com bloco inferior e cartão de bolso de 90 × 50 mm em duas faces |
 
 - **Capa dura.** Informe as medidas dos papelões e o caliper medido. Com o campo vazio, a gramatura e o papel fornecem uma estimativa. A lombada calcula uma folha para cada duas páginas, arredondando para cima. Meça o miolo encadernado para definir a lombada de produção. As linhas da faca externa, das canaletas e dos papelões ficam em camadas técnicas não imprimíveis.
 - **Higienização.** O detector atua em preto composto com as quatro tintas, K de pelo menos 80% e diferença de até 35 pontos percentuais entre C, M e Y. Identifique códigos de barras vetoriais pelo nome do objeto ou do grupo, como `Código de barras`, `Barcode` ou `EAN`. A análise oferece o documento ou a seleção e pede confirmação antes de editar.
@@ -106,11 +106,11 @@ Abra **IBD Ferramentas → Ferramentas** e procure pelo nome do módulo. Cada sc
 - **Marcas.** Informe a sangria real. O script eleva o afastamento quando necessário para que o traço de 0,35 pt fique fora da sangria. Os vincos usam distâncias desde o topo esquerdo da peça. Use ponto e vírgula para listar posições. Exporte a prancheta **FOLHA DE MÁQUINA** para incluir as marcas.
 - **Enobrecimento.** Selecione caminhos fechados, compostos ou grupos desses vetores. A preparação transfere a seleção para a camada técnica superior. Trabalhe em documento CMYK e incorpore imagens CMYK que precisem entrar na arte. O exportador verifica a prancheta ativa e a camada do acabamento informado. O PDF contém arte de processo, arte com contorno magenta de 0,5 pt em sobreimpressão e preenchimento vetorial K100. Confira sobreimpressão e separações no RIP antes de gravar o clichê.
 - **Calendários.** A semana começa no domingo. A versão de mesa oferece 15 mm como reserva inicial de furação e gera 14 faces em ordem de leitura. Mesa, parede e bolso aceitam medidas personalizadas e tipografia editável.
-- **Cadernos.** O script Caderno paramétrico gera miolo pautado, quadriculado, pontilhado ou livre. Configure título, rodapé, numeração, pauta e cores. A capa e a contracapa são opcionais. Na encadernação lateral, a reserva pode passar para a borda oposta nas faces de verso.
+- **Cadernos.** O script Cadernos gera miolo pautado, quadriculado, pontilhado ou livre. Configure título, rodapé, numeração, pauta e cores. A capa e a contracapa são opcionais. Na encadernação lateral, a reserva pode passar para a borda oposta nas faces de verso.
 
 ### Formato, margens e feriados
 
-Em Calendário anual ou Caderno paramétrico, informe o corte final e a sangria. Ao preencher largura e altura da folha, a peça é centralizada na folha de máquina. Com os campos vazios, a prancheta usa o formato mais a sangria solicitada. A margem de arte vale para os quatro lados. Na borda de acabamento, vale o maior recuo entre a margem da arte e a reserva de acabamento. As guias ficam em camada não imprimível. Cada face usa uma prancheta.
+Em Calendários ou Cadernos, informe o corte final e a sangria. Ao preencher largura e altura da folha, a peça é centralizada na folha de máquina. Com os campos vazios, a prancheta usa o formato mais a sangria solicitada. A margem de arte vale para os quatro lados. Na borda de acabamento, vale o maior recuo entre a margem da arte e a reserva de acabamento. As guias ficam em camada não imprimível. Cada face usa uma prancheta.
 
 As fontes são selecionadas entre as disponíveis no Illustrator. Informe os tamanhos em pontos e as porcentagens CMYK separadas por espaços. O documento mantém os tamanhos solicitados e sinaliza se o texto exceder a área segura.
 
@@ -140,7 +140,7 @@ Abra **Estruturas de calendário** na vitrine e execute o JSX no Illustrator. Us
 ### Imposição de livretos
 
 1. Abra a arte CMYK com uma prancheta por página na ordem de leitura. Use o mesmo formato final em todas as páginas. Com sangria de 3 mm, deixe pelo menos 6 mm entre pranchetas.
-2. No painel IBD Ferramentas, abra **Imposição → Imposição de livretos**. Informe o intervalo de pranchetas, a folha de máquina, a margem, a sangria e a virada da impressora.
+2. No painel IBD Ferramentas, abra **Imposição → Livretos**. Informe o intervalo de pranchetas, a folha de máquina, a margem, a sangria e a virada da impressora.
 3. Clique em **Gerar imposição**. A montagem para grampo canoa é criada em um novo documento com uma prancheta por face de folha. Um livreto de oito páginas com virada lateral sai como `8 | 1` e `2 | 7` na primeira folha e `6 | 3` e `4 | 5` na segunda. Com seis páginas, as posições 7 e 8 ficam em branco.
 
 ### Imposição frente e verso
@@ -152,7 +152,7 @@ Abra **Estruturas de calendário** na vitrine e execute o JSX no Illustrator. Us
 
 ### Organizar camadas e pranchetas
 
-1. Abra **Ferramentas → Organizar camadas e pranchetas**. Use **Separar objetos por tipo** para distribuir objetos em subcamadas de texto, imagens incorporadas, vínculos e elementos gráficos. Grupos com tipos diferentes ficam juntos, inclusive quando contêm máscaras.
+1. Abra **Ferramentas → Organizar documento**. Use **Separar objetos por tipo** para distribuir objetos em subcamadas de texto, imagens incorporadas, vínculos e elementos gráficos. Grupos com tipos diferentes ficam juntos, inclusive quando contêm máscaras.
 2. A mesma categoria pode aparecer em mais de uma subcamada para manter a ordem visual. Camadas técnicas, protegidas ou não imprimíveis e ramos com objetos diretos intercalados com subcamadas são preservados.
 3. Use uma operação de renomeação para definir seu modelo e conferir a prévia. `{n} · {nome}` gera, por exemplo, `01 · Capa`. Em pranchetas, `OS-3621_{n}_{largura}x{altura}` gera `OS-3621_01_90x50`. Escolha a quantidade de dígitos, a capitalização e o separador de espaços.
 
@@ -162,7 +162,7 @@ Abra **Estruturas de calendário** na vitrine e execute o JSX no Illustrator. Us
 
 1. Ative a prancheta desejada. Em um documento com várias pranchetas, clique na área da peça ou selecione-a no painel Pranchetas.
 2. No **IBD Ferramentas → Ferramentas**, clique em **Retângulo da prancheta**. Uma prancheta de 90 × 50 mm recebe um caminho editável de 90 × 50 mm, sobre as quatro bordas do corte.
-3. O caminho fica na camada **Forma · TrimBox**, com traço preto de 0,5 pt e sem preenchimento. Para um fundo chapado ou um caminho incluindo sangria, use **Gabaritos de pré-impressão → Forma na prancheta**.
+3. O caminho fica na camada **Forma · TrimBox**, com traço preto de 0,5 pt e sem preenchimento. Para um fundo chapado ou um caminho incluindo sangria, use **Gabaritos → Forma na prancheta**.
 
 ### Auditar um trabalho híbrido
 
@@ -176,22 +176,24 @@ O preflight verifica cores e geometria expostas pelo Illustrator. O PPI é medid
 
 ## Categorias do DesignProd no Illustrator
 
-Em **Janela → Extensões → IBD Ferramentas → Ferramentas**, use **Todas as categorias** para percorrer o catálogo na ordem de trabalho. Selecione uma categoria para enxugar a lista. A busca por nome, descrição ou tag funciona com ou sem acentos e pode ser combinada com **Favoritos**.
+Em **Janela → Extensões → IBD Ferramentas → Ferramentas**, use **Todas as categorias** para percorrer o catálogo na ordem de trabalho. Selecione uma categoria para enxugar a lista. A busca por nome, descrição ou tag funciona com ou sem acentos e pode ser combinada com **Favoritos**. Cada ferramenta tem ícone próprio e uma descrição visível na grade e na lista.
 
 | Categoria | Scripts | Painel proposto |
 | --- | --- | --- |
-| Documento e pranchetas | Papel padrão, peça gráfica padrão, retângulo da prancheta, organização de camadas e pranchetas | IBD Estúdio |
-| Guias, cotas e gabaritos | Margem de segurança interna, guias externas pela seleção, cotas da seleção, gabaritos de pré-impressão | IBD Estúdio |
-| Editorial e calendários | Caderno paramétrico, calendário anual, estruturas de calendário | IBD Estúdio |
-| Imposição | Frente e verso, livretos. Inclui também a tela Folha para montagem de peças. | IBD Produção |
-| Corte e acabamento | Marcas externas de corte e vinco, contorno deslocado, montagem para impressão e corte, enobrecimento e prova de registro | IBD Produção |
-| Preflight e exportação | Preflight express, preflight digital, exportação de pranchetas em lote | IBD Produção |
+| Documento e pranchetas | Papel padrão, Peças padrão, Retângulo da prancheta, Organizar documento | IBD Estúdio |
+| Guias, cotas e gabaritos | Margem de segurança, Guias da seleção, Cotar seleção, Gabaritos | IBD Estúdio |
+| Editorial e calendários | Cadernos, Calendários, Estruturas de calendário | IBD Estúdio |
+| Imposição | Frente e verso, Livretos. Inclui também a tela Folha para montagem de peças. | IBD Produção |
+| Corte e acabamento | Corte e vinco, Deslocar contorno, Impressão e corte, Verniz e hot stamping | IBD Produção |
+| Preflight e exportação | Preflight rápido, Preflight digital, Exportar pranchetas | IBD Produção |
 
 ### Proposta para dois painéis no Illustrator
 
-- **IBD Estúdio** reúne 11 scripts para preparar arquivos, criar formatos e montar peças editoriais. Em um caderno, esse painel cobre a criação do miolo, as guias de encadernação e a organização das pranchetas.
-- **IBD Produção** reúne 9 scripts e a tela Folha. Em um cartão frente e verso, esse painel cobre o preflight da arte, a montagem da folha de máquina e a exportação do PDF com o preset escolhido para o RIP.
+- **IBD Estúdio** usa um lápis sobre uma prancheta como ícone e reúne 11 scripts para preparar arquivos, criar formatos e montar peças editoriais. Em um caderno, esse painel cobre a criação do miolo, as guias de encadernação e a organização das pranchetas.
+- **IBD Produção** usa uma folha conferida como ícone e reúne 9 scripts e a tela Folha. Em um cartão frente e verso, esse painel cobre o preflight da arte, a montagem da folha de máquina e a exportação do PDF com o preset escolhido para o RIP.
 
 O instalador poderia entregar os dois painéis juntos. Cada um teria uma entrada no menu **Janela → Extensões**, busca e atalhos próprios. O catálogo, a lógica de imposição, os scripts e a ponte com o Illustrator seriam compartilhados. Os mesmos IDs de ferramentas permitiriam reaproveitar favoritos e preferências na migração.
 
 Um terceiro painel faria sentido se o trabalho editorial ganhar uma rotina maior de cadernos, calendários e capas, ou se a estação de recorte operar separadamente. A primeira versão da divisão pode partir dos dois painéis acima e do volume atual de ferramentas.
+
+O painel usa Space Grotesk incluída no instalador. Grade, lista e visibilidade usam [Material Symbols](https://fonts.google.com/icons). As licenças estão incluídas no pacote.
