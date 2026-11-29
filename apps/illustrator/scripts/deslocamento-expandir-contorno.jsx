@@ -1,10 +1,10 @@
 /**
  * @ibd-id illustrator/deslocamento-expandir-contorno
  * @ibd-titulo Deslocar contorno
- * @ibd-descricao Desloque e expanda o contorno da seleção com valor positivo ou negativo.
+ * @ibd-descricao Crie um contorno atrás do original e agrupe os dois. Escolha entre aparência editável e caminho expandido.
  * @ibd-icone ai-offset
  * @ibd-app illustrator
- * @ibd-versao 1.0.0
+ * @ibd-versao 1.1.0
  * @ibd-tags offset, deslocamento, contorno, faca, sangria, expand
  * @ibd-doc docs/ferramentas-vetor.md
  */
@@ -12,6 +12,7 @@
 
 #include "../../../core/extendscript/ibd-ui.jsx"
 #include "../../../core/extendscript/ibd-prefs.jsx"
+#include "../../../core/extendscript/ibd-contorno-deslocado.jsx"
 
 (function () {
   var ID = 'illustrator/deslocamento-expandir-contorno';
@@ -39,7 +40,8 @@
     return [236 / 255, 72 / 255, 153 / 255, 1];
   }
 
-  var opcoes = IBD.ui.formulario('Gerar contorno deslocado e expandido', [
+  var modos = ['Expandir aparência', 'Manter aparência editável', 'Expandir e unificar contornos'];
+  var opcoes = IBD.ui.formulario('Deslocar contorno', [
     {
       id: 'previa',
       tipo: 'preview',
@@ -131,21 +133,16 @@
       padrao: salvas.cmykCustom || '0, 100, 100, 0'
     },
     {
-      id: 'manterOriginal',
-      rotulo: 'Duplicar antes de aplicar (manter original)',
+      id: 'saida',
+      rotulo: 'Saída',
       grupo: 'Comportamento',
-      tipo: 'booleano',
-      padrao: salvas.manterOriginal === undefined ? true : !!salvas.manterOriginal
-    },
-    {
-      id: 'unificar',
-      rotulo: 'Unificar formas resultantes (Pathfinder Add)',
-      grupo: 'Comportamento',
-      tipo: 'booleano',
-      padrao: !!salvas.unificar
+      tipo: 'escolha',
+      opcoes: modos,
+      padrao: salvas.saida || (salvas.unificar ? modos[2] : modos[0]),
+      ajuda: 'A cópia fica atrás do original no grupo.'
     }
   ], 'Executar', {
-    subtitulo: doc.selection.length + ' objeto(s) selecionado(s) · Offset Path XML + traço limpo',
+    subtitulo: doc.selection.length + ' objeto(s) selecionado(s) · Original na frente, contorno atrás',
     largura: 455
   });
 
@@ -155,12 +152,12 @@
   var limiteMitra = Number(opcoes.limiteMitra);
   var espessuraPt = Number(opcoes.espessuraPt);
 
-  if (isNaN(offsetMm) || offsetMm === 0) {
+  if (!isFinite(offsetMm) || offsetMm === 0) {
     IBD.alerta('Informe um deslocamento diferente de zero (em mm).');
     return;
   }
-  if (isNaN(limiteMitra) || limiteMitra < 1) limiteMitra = 4;
-  if (isNaN(espessuraPt) || espessuraPt <= 0) {
+  if (!isFinite(limiteMitra) || limiteMitra < 1) limiteMitra = 4;
+  if (!isFinite(espessuraPt) || espessuraPt <= 0) {
     IBD.alerta('A espessura do contorno deve ser maior que zero.');
     return;
   }
@@ -171,65 +168,22 @@
     return;
   }
 
-  opcoes.limiteMitra = limiteMitra;
-  IBD.prefs.gravar(ID, opcoes);
-
-  var MM_TO_PT = 72 / 25.4;
-  var offsetPt = offsetMm * MM_TO_PT;
-  var joinCode = opcoes.cantos === 'Arredondado' ? 0 : (opcoes.cantos === 'Chanfrado' ? 1 : 2);
-  var corContorno = criarCorDocumento(doc, cmyk);
-
-  var xmlEffect =
-    '<LiveEffect name="Adobe Offset Path">' +
-    '<Dict data="R mlim ' + limiteMitra.toFixed(3) + ' R ofst ' + offsetPt.toFixed(4) + ' I jntp ' + joinCode + ' "/>' +
-    '</LiveEffect>';
-
-  var interacaoOriginal = app.userInteractionLevel;
-  var originais = [];
-  var i;
-  for (i = 0; i < doc.selection.length; i++) {
-    originais.push(doc.selection[i]);
-  }
-
+  var originais = [], modo = String(opcoes.saida);
+  for (var i = 0; i < doc.selection.length; i++) originais.push(doc.selection[i]);
   try {
-    app.userInteractionLevel = UserInteractionLevel.DONTDISPLAYALERTS;
-
-    var alvos = [];
-    for (i = 0; i < originais.length; i++) {
-      var alvo = opcoes.manterOriginal
-        ? originais[i].duplicate(originais[i], ElementPlacement.PLACEAFTER)
-        : originais[i];
-      if (alvo && alvo.typename === 'TextFrame' && typeof alvo.createOutline === 'function') {
-        try { alvo = alvo.createOutline(); } catch (eTxt) {}
-      }
-      if (alvo) alvos.push(alvo);
-    }
-
-    doc.selection = null;
-    for (i = 0; i < alvos.length; i++) {
-      // Mantem preenchimento durante Offset Path e Pathfinder (formas sem fill/stroke falham no Pathfinder Add).
-      alvos[i].selected = true;
-      alvos[i].applyEffect(xmlEffect);
-    }
-
-    try { app.redraw(); } catch (eRedraw) {}
-    app.executeMenuCommand('expandStyle');
-
-    if (opcoes.unificar && doc.selection && doc.selection.length > 1) {
-      // Live Pathfinder Add no Illustrator exige um GroupItem quando ha multiplos itens soltos.
-      app.executeMenuCommand('group');
-      app.executeMenuCommand('Live Pathfinder Add');
-      try { app.redraw(); } catch (eRedraw2) {}
-      app.executeMenuCommand('expandStyle');
-    }
-
-    if (doc.selection && doc.selection.length) {
-      for (i = 0; i < doc.selection.length; i++) {
-        aplicarContornoLimpo(doc.selection[i], espessuraPt, corContorno, joinCode, limiteMitra);
-      }
-    }
-  } finally {
-    try { app.userInteractionLevel = interacaoOriginal; } catch (eUi) {}
+    IBDContornoDeslocado.aplicar(doc, originais, {
+      deslocamentoMm: offsetMm,
+      limiteMitra: limiteMitra,
+      espessuraPt: espessuraPt,
+      canto: opcoes.cantos === 'Arredondado' ? 0 : (opcoes.cantos === 'Chanfrado' ? 1 : 2),
+      cor: criarCorDocumento(doc, cmyk),
+      expandir: modo !== modos[1],
+      unificar: modo === modos[2]
+    });
+    opcoes.limiteMitra = limiteMitra;
+    IBD.prefs.gravar(ID, opcoes);
+  } catch (e) {
+    IBD.alerta('Não foi possível criar o contorno.\n' + e.message);
   }
 
   function resolverCmyk(preset, customStr) {
@@ -266,44 +220,4 @@
     return col;
   }
 
-  function limparPreenchimento(item) {
-    if (!item) return;
-    if (item.typename === 'PathItem') {
-      item.filled = false;
-    } else if (item.typename === 'CompoundPathItem') {
-      for (var p = 0; p < item.pathItems.length; p++) {
-        item.pathItems[p].filled = false;
-      }
-    } else if (item.typename === 'GroupItem') {
-      for (var g = 0; g < item.pageItems.length; g++) {
-        limparPreenchimento(item.pageItems[g]);
-      }
-    }
-  }
-
-  function aplicarContornoLimpo(item, larguraPt, cor, jCode, mlim) {
-    if (!item) return;
-    if (item.typename === 'PathItem') {
-      item.filled = false;
-      item.stroked = true;
-      item.strokeWidth = larguraPt;
-      item.strokeColor = cor;
-      try {
-        if (typeof StrokeJoin !== 'undefined') {
-          item.strokeJoin = jCode === 0
-            ? StrokeJoin.ROUNDENDJOIN
-            : (jCode === 1 ? StrokeJoin.BEVELENDJOIN : StrokeJoin.MITERENDJOIN);
-          if (jCode === 2) item.strokeMiterLimit = mlim;
-        }
-      } catch (eJoin) {}
-    } else if (item.typename === 'CompoundPathItem') {
-      for (var p = 0; p < item.pathItems.length; p++) {
-        aplicarContornoLimpo(item.pathItems[p], larguraPt, cor, jCode, mlim);
-      }
-    } else if (item.typename === 'GroupItem') {
-      for (var g = 0; g < item.pageItems.length; g++) {
-        aplicarContornoLimpo(item.pageItems[g], larguraPt, cor, jCode, mlim);
-      }
-    }
-  }
 })();

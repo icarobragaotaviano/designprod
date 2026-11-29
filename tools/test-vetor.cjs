@@ -108,6 +108,9 @@ function executarIllustrator(caminhoRelativo, doc, overrides) {
         }
       },
       redraw: () => {},
+      loadAction: () => {},
+      doScript: (acao) => menuCmds.push(acao),
+      unloadAction: () => {},
       executeMenuCommand: (cmd) => {
         menuCmds.push(cmd);
         if (cmd === 'expandStyle' && doc.selection && doc.selection.length) {
@@ -121,7 +124,7 @@ function executarIllustrator(caminhoRelativo, doc, overrides) {
     BridgeTalk: { appName: 'illustrator' },
     CoordinateSystem: { DOCUMENTCOORDINATESYSTEM: 'DOCUMENT' },
     DocumentColorSpace: { CMYK: 'CMYK', RGB: 'RGB' },
-    ElementPlacement: { PLACEAFTER: 'after' },
+    ElementPlacement: { PLACEAFTER: 'after', PLACEBEFORE: 'before', PLACEATBEGINNING: 'first' },
     UserInteractionLevel: { DONTDISPLAYALERTS: 'dont', DISPLAYALERTS: 'display' },
     Justification: { CENTER: 'center' },
     StrokeJoin: { ROUNDENDJOIN: 'round', BEVELENDJOIN: 'bevel', MITERENDJOIN: 'miter' },
@@ -133,13 +136,15 @@ function executarIllustrator(caminhoRelativo, doc, overrides) {
       this.fsName = p || '/tmp/prefs.json';
       this.exists = false;
       this.encoding = 'UTF-8';
-      this.open = () => false;
+      this.open = (modo) => modo === 'w' && /\.aia$/.test(this.fsName);
+      this.write = () => true;
       this.close = () => {};
     },
     alert: (m) => alerts.push(String(m)),
     confirm: () => true
   };
   sandbox.Folder.userData = new sandbox.Folder('/tmp/ibd-test-prefs');
+  sandbox.Folder.temp = new sandbox.Folder('/tmp');
   sandbox.$ = { global: sandbox, writeln() {} };
 
   vm.runInContext(code, vm.createContext(sandbox));
@@ -150,6 +155,7 @@ for (const rel of [
   'apps/illustrator/scripts/margem-seguranca-guias.jsx',
   'apps/illustrator/scripts/texto-dimensoes-objeto.jsx',
   'apps/illustrator/scripts/deslocamento-expandir-contorno.jsx',
+  'core/extendscript/ibd-contorno-deslocado.jsx',
   'apps/illustrator/scripts/criar-papel-padrao.jsx',
   'apps/illustrator/scripts/criar-peca-padrao.jsx',
   'apps/photoshop/scripts/criar-papel-padrao.jsx',
@@ -257,54 +263,119 @@ test('Illustrator texto-dimensoes-objeto: mede selecao combinada e posiciona em 
   assert.equal(doc.layers[1].name, '01_TEXTOS');
 });
 
-test('Illustrator deslocamento-expandir-contorno: aplica XML Offset Path, expandStyle, Pathfinder e cor CMYK', () => {
-  const effectsApplied = [];
+function documentoContorno(falharCopia = 0) {
+  const effects = [];
   const doc = { documentColorSpace: 'CMYK', _sel: [] };
-  function makeItem(isOrig) {
-    const it = {
-      typename: 'PathItem',
-      filled: true,
-      stroked: false,
-      _selected: isOrig,
-      get selected() { return this._selected; },
-      set selected(v) {
-        this._selected = !!v;
-        if (this._selected && !doc._sel.includes(it)) doc._sel.push(it);
-        else if (!this._selected) doc._sel = doc._sel.filter((x) => x !== it);
-      },
-      duplicate() { return makeItem(false); },
-      applyEffect(xml) { effectsApplied.push(xml); }
+  Object.defineProperty(doc, 'selection', {
+    get() { return doc._sel; },
+    set(v) { doc._sel = Array.isArray(v) ? Array.from(v) : []; }
+  });
+
+  function container(typename) {
+    const g = { typename, pageItems: [] };
+    g.groupItems = { add() { return inserir(container('GroupItem'), g); } };
+    return g;
+  }
+  function inserir(it, pai) {
+    it.parent = pai;
+    pai.pageItems.unshift(it);
+    it.remove = () => it.parent.pageItems.splice(it.parent.pageItems.indexOf(it), 1);
+    it.move = (ref, pos) => {
+      it.remove();
+      const pai = pos === 'first' ? ref : ref.parent;
+      const indice = pos === 'first' ? 0 : pai.pageItems.indexOf(ref) + (pos === 'after' ? 1 : 0);
+      pai.pageItems.splice(indice, 0, it);
+      it.parent = pai;
+      return it;
     };
     return it;
   }
-  doc._sel = [makeItem(true), makeItem(true)];
-  Object.defineProperty(doc, 'selection', {
-    get() { return doc._sel; },
-    set(v) {
-      for (const x of doc._sel) x._selected = false;
-      doc._sel = Array.isArray(v) ? v.slice() : [];
-      for (const x of doc._sel) x._selected = true;
+  function caminho(pai) {
+    const it = inserir({
+      typename: 'PathItem',
+      filled: true,
+      stroked: false,
+      duplicate(destino) { return caminho(destino); },
+      applyEffect(xml) {
+        effects.push(xml);
+        if (falharCopia === effects.length) throw new Error('Falha ao aplicar efeito');
+      }
+    }, pai);
+    Object.defineProperty(it, 'selected', {
+      get() { return doc._sel.includes(it); },
+      set(v) { doc._sel = v ? [it] : doc._sel.filter(x => x !== it); }
+    });
+    return it;
+  }
+  const layer = container('Layer');
+  doc.activeLayer = layer;
+  doc.layers = [layer];
+  doc.layers.add = () => {
+    const temporaria = container('Layer');
+    doc.layers.unshift(temporaria);
+    temporaria.remove = () => doc.layers.splice(doc.layers.indexOf(temporaria), 1);
+    return temporaria;
+  };
+  Object.defineProperty(doc, 'pageItems', {
+    get() { return layer.pageItems.flatMap(it => it.pageItems ? [it, ...it.pageItems] : [it]); }
+  });
+  const originais = [caminho(layer), caminho(layer)];
+  doc.selection = originais;
+  return { doc, layer, originais, effects };
+}
+
+const contornoJSX = 'apps/illustrator/scripts/deslocamento-expandir-contorno.jsx';
+
+test('Illustrator: modos de contorno preservam o original na frente e expandem só quando solicitado', () => {
+  for (const saida of ['Expandir aparência', 'Manter aparência editável']) {
+    const { doc, layer, originais, effects } = documentoContorno();
+    const res = executarIllustrator(contornoJSX, doc, {
+      'Deslocamento (mm)': 2,
+      'Cantos (Join)': 'Arredondado',
+      'Espessura contorno (pt)': 1.5,
+      'Saída': saida
+    });
+    assert.deepEqual(res.alerts, []);
+    assert.deepEqual(res.menuCmds, saida === 'Expandir aparência' ? ['expandStyle'] : []);
+    assert.equal(doc.selection.length, 2);
+    assert.deepEqual(layer.pageItems, [doc.selection[1], doc.selection[0]]);
+    for (const [i, grupo] of doc.selection.entries()) {
+      const [original, contorno] = grupo.pageItems;
+      assert.equal(original, originais[i]);
+      assert.equal(original.filled, true);
+      assert.equal(original.stroked, false);
+      const [copia] = contorno.pageItems;
+      assert.equal(copia.filled, false);
+      assert.equal(copia.stroked, true);
+      assert.equal(copia.strokeWidth, 1.5);
+      assert.equal(copia.strokeColor.magenta, 100);
     }
-  });
+    assert.equal(effects.length, 2);
+    assert.match(effects[0], /Adobe Offset Path/);
+    assert.match(effects[0], /I jntp 0 /);
+  }
+});
 
-  const res = executarIllustrator('apps/illustrator/scripts/deslocamento-expandir-contorno.jsx', doc, {
-    'Deslocamento (mm)': 2,
-    'Cantos (Join)': 'Arredondado',
-    'Limite de mitra': 4,
-    'Espessura contorno (pt)': 1.5,
-    'Cor do contorno': 'Magenta corte (0,100,0,0)',
-    'Duplicar antes de aplicar (manter original)': true,
-    'Unificar formas resultantes (Pathfinder Add)': true
-  });
+test('Illustrator: unifica os contornos expandidos atrás dos originais em ordem de frente para trás', () => {
+  const { doc, layer, originais } = documentoContorno();
+  const res = executarIllustrator(contornoJSX, doc, { 'Saída': 'Expandir e unificar contornos' });
+  assert.deepEqual(res.alerts, []);
+  assert.deepEqual(res.menuCmds, ['expandStyle', 'Unir']);
+  assert.equal(layer.pageItems.length, 1);
+  assert.equal(doc.layers.length, 1);
+  assert.equal(doc.activeLayer, layer);
+  assert.equal(doc.selection[0], layer.pageItems[0]);
+  assert.deepEqual(layer.pageItems[0].pageItems.slice(0, 2), [originais[1], originais[0]]);
+  assert.equal(layer.pageItems[0].pageItems[2].typename, 'GroupItem');
+});
 
-  assert.equal(effectsApplied.length, 2);
-  assert.match(effectsApplied[0], /Adobe Offset Path/);
-  assert.match(effectsApplied[0], /I jntp 0 /);
-  assert.deepEqual(res.menuCmds, ['expandStyle', 'group', 'Live Pathfinder Add', 'expandStyle']);
-  assert.equal(doc.selection[0].filled, false);
-  assert.equal(doc.selection[0].stroked, true);
-  assert.equal(doc.selection[0].strokeWidth, 1.5);
-  assert.equal(doc.selection[0].strokeColor.magenta, 100);
+test('Illustrator: falha ao aplicar efeito restaura objetos e seleção', () => {
+  const { doc, layer, originais } = documentoContorno(2);
+  const res = executarIllustrator(contornoJSX, doc, { 'Saída': 'Manter aparência editável' });
+  assert.match(res.alerts[0], /Falha ao aplicar efeito/);
+  assert.deepEqual(layer.pageItems, [originais[1], originais[0]]);
+  assert.deepEqual(doc.selection, originais);
+  assert.equal(res.sandbox.app.userInteractionLevel, 'DISPLAY');
 });
 
 test('Illustrator criar-papel-padrao: lista Padrao Nobel primeiro e cria nova prancheta T4 (328x478 mm)', () => {
