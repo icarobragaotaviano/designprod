@@ -519,6 +519,28 @@
       "ordemCategoria": 0
     },
     {
+      "id": "illustrator/mascara-objeto",
+      "titulo": "Máscara do objeto",
+      "descricao": "Envolva o objeto ou grupo selecionado em uma máscara de corte nos limites visíveis dele.",
+      "app": "illustrator",
+      "tipo": "script",
+      "icone": "ai-mascara-objeto",
+      "arquivo": "apps/illustrator/scripts/mascara-objeto.jsx",
+      "versao": "1.0.0",
+      "tags": [
+        "máscara",
+        "clipping mask",
+        "recorte",
+        "objeto",
+        "seleção",
+        "agrupar",
+        "arte-final"
+      ],
+      "doc": "docs/folha/README.md",
+      "categoria": "documento",
+      "ordemCategoria": 4
+    },
+    {
       "id": "illustrator/mascara-prancheta",
       "titulo": "Máscara da prancheta",
       "descricao": "Agrupe a arte editável da prancheta ativa em uma máscara de corte no tamanho exato dela.",
@@ -561,7 +583,7 @@
       ],
       "doc": "docs/folha/README.md",
       "categoria": "documento",
-      "ordemCategoria": 4
+      "ordemCategoria": 5
     },
     {
       "id": "illustrator/preflight-digital",

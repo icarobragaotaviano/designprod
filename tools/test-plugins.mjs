@@ -242,10 +242,17 @@ assincronos.push(test('npm run build:plugins empacota todos os 5 softwares com a
   assert.match(cepMap.get('main.js').toString('utf8'), /ibd-cep-ocultas-v1/);
   assert.match(cepMap.get('main.js').toString('utf8'), /EvalScript error\./);
   assert.ok(cepMap.has('bundle/standalone/illustrator/scripts/margem-seguranca-guias.jsx'));
+  assert.ok(cepMap.has('bundle/standalone/illustrator/scripts/mascara-objeto.jsx'));
   assert.ok(cepMap.has('bundle/standalone/illustrator/scripts/criar-papel-padrao.jsx'));
   assert.ok(cepMap.has('bundle/standalone/illustrator/scripts/criar-peca-padrao.jsx'));
   assert.ok(cepMap.has('bundle/standalone/photoshop/scripts/criar-papel-padrao.jsx'));
   assert.ok(cepMap.has('bundle/standalone/photoshop/scripts/criar-peca-padrao.jsx'));
+  const cepCatalog = JSON.parse(cepMap.get('catalog.json').toString('utf8'));
+  const mascaraObj = cepCatalog.ferramentas.find((f) => f.id === 'illustrator/mascara-objeto');
+  assert.ok(mascaraObj, 'illustrator/mascara-objeto ausente do catalog.json do plugin CEP');
+  assert.equal(mascaraObj.icone, 'ai-mascara-objeto');
+  assert.equal(mascaraObj.categoria, 'documento');
+  assert.match(cepMap.get('js/icones.js').toString('utf8'), /"ai-mascara-objeto"/);
 
   const aeMap = lerZip(fs.readFileSync(path.join(RAIZ, 'dist', `${marca.id}-aftereffects-painel-${v}.zip`)));
   const aeJsx = aeMap.get('IBD Ferramentas Painel.jsx').toString('utf8');

@@ -89,7 +89,7 @@ function executarIllustrator(caminhoRelativo, doc, overrides) {
   const alerts = [];
   const menuCmds = [];
   const code = semIncludes(caminhoRelativo);
-  const layers = doc.layers || [];
+  const layers = (doc && doc.layers) || [];
 
   const sandbox = {
     app: {
@@ -124,7 +124,7 @@ function executarIllustrator(caminhoRelativo, doc, overrides) {
     BridgeTalk: { appName: 'illustrator' },
     CoordinateSystem: { DOCUMENTCOORDINATESYSTEM: 'DOCUMENT' },
     DocumentColorSpace: { CMYK: 'CMYK', RGB: 'RGB' },
-    ElementPlacement: { PLACEAFTER: 'after', PLACEBEFORE: 'before', PLACEATBEGINNING: 'first' },
+    ElementPlacement: { PLACEAFTER: 'after', PLACEBEFORE: 'before', PLACEATBEGINNING: 'first', PLACEATEND: 'last' },
     UserInteractionLevel: { DONTDISPLAYALERTS: 'dont', DISPLAYALERTS: 'display' },
     Justification: { CENTER: 'center' },
     StrokeJoin: { ROUNDENDJOIN: 'round', BEVELENDJOIN: 'bevel', MITERENDJOIN: 'miter' },
@@ -155,6 +155,7 @@ for (const rel of [
   'apps/illustrator/scripts/margem-seguranca-guias.jsx',
   'apps/illustrator/scripts/texto-dimensoes-objeto.jsx',
   'apps/illustrator/scripts/deslocamento-expandir-contorno.jsx',
+  'apps/illustrator/scripts/mascara-objeto.jsx',
   'core/extendscript/ibd-contorno-deslocado.jsx',
   'apps/illustrator/scripts/criar-papel-padrao.jsx',
   'apps/illustrator/scripts/criar-peca-padrao.jsx',
@@ -475,6 +476,152 @@ test('Illustrator criar-peca-padrao: desenha molde de cartao de visita 90x50 mm 
   assert.ok(Math.abs(moldes[0].height - 50 * mm) < 1e-2);
   assert.equal(moldes[0].filled, false);
   assert.equal(moldes[0].stroked, true);
+});
+
+function documentoMascaraObjeto(opcoes) {
+  const cfg = opcoes || {};
+  const doc = { _sel: [] };
+  Object.defineProperty(doc, 'selection', {
+    get() { return doc._sel; },
+    set(v) { doc._sel = Array.isArray(v) ? Array.from(v) : v; }
+  });
+  function container(typename, extras) {
+    const g = Object.assign({ typename, pageItems: [], editable: true, clipped: false }, extras);
+    g.groupItems = {
+      add() { return inserir(container('GroupItem'), g); }
+    };
+    g.pathItems = {
+      add() {
+        const p = inserir({
+          typename: 'PathItem',
+          name: '',
+          closed: false,
+          filled: true,
+          stroked: true,
+          clipping: false,
+          guides: false,
+          editable: true,
+          points: null,
+          setEntirePath(pts) {
+            if (cfg.falharSetPath) throw new Error('Falha ao definir caminho');
+            this.points = Array.from(pts, (xy) => Array.from(xy));
+          }
+        }, g);
+        return p;
+      }
+    };
+    return g;
+  }
+  function inserir(it, pai) {
+    it.parent = pai;
+    pai.pageItems.unshift(it);
+    it.remove = () => {
+      const idx = it.parent.pageItems.indexOf(it);
+      if (idx > -1) it.parent.pageItems.splice(idx, 1);
+    };
+    it.move = (ref, pos) => {
+      if (cfg.falharMoveParaGrupo && pos === 'last') throw new Error('Falha ao mover objeto');
+      it.remove();
+      if (pos === 'first') {
+        ref.pageItems.unshift(it);
+        it.parent = ref;
+      } else if (pos === 'last') {
+        ref.pageItems.push(it);
+        it.parent = ref;
+      } else {
+        const destino = ref.parent;
+        const indice = destino.pageItems.indexOf(ref) + (pos === 'after' ? 1 : 0);
+        destino.pageItems.splice(indice, 0, it);
+        it.parent = destino;
+      }
+      return it;
+    };
+    return it;
+  }
+  const layer = container('Layer', { name: 'Arte' });
+  doc.layers = [layer];
+  doc.activeLayer = layer;
+  return { doc, layer, container, inserir };
+}
+
+const mascaraObjetoJSX = 'apps/illustrator/scripts/mascara-objeto.jsx';
+
+test('Illustrator mascara-objeto: envolve objeto selecionado nos limites visíveis e preserva posição na camada', () => {
+  const { doc, layer, inserir } = documentoMascaraObjeto();
+  const fundo = inserir({ typename: 'PathItem', name: 'Fundo', editable: true, clipping: false, guides: false, visibleBounds: [0, 200, 200, 0] }, layer);
+  const alvo = inserir({ typename: 'PathItem', name: 'Logo', editable: true, clipping: false, guides: false, visibleBounds: [10, 120, 90, 40] }, layer);
+  const topo = inserir({ typename: 'PathItem', name: 'Topo', editable: true, clipping: false, guides: false, visibleBounds: [0, 300, 300, 0] }, layer);
+  doc.selection = [alvo];
+
+  const res = executarIllustrator(mascaraObjetoJSX, doc);
+  assert.deepEqual(res.alerts, []);
+  assert.equal(layer.pageItems.length, 3);
+  assert.equal(layer.pageItems[0], topo);
+  const grupo = layer.pageItems[1];
+  assert.equal(layer.pageItems[2], fundo);
+  assert.equal(grupo.typename, 'GroupItem');
+  assert.equal(grupo.name, 'Recorte · Logo');
+  assert.equal(grupo.clipped, true);
+  assert.deepEqual(doc.selection, [grupo]);
+  assert.equal(grupo.pageItems.length, 2);
+  const [mascara, interno] = grupo.pageItems;
+  assert.equal(mascara.name, 'Limite do objeto');
+  assert.equal(mascara.closed, true);
+  assert.equal(mascara.filled, false);
+  assert.equal(mascara.stroked, false);
+  assert.equal(mascara.clipping, true);
+  assert.deepEqual(mascara.points, [[10, 120], [90, 120], [90, 40], [10, 40]]);
+  assert.equal(interno, alvo);
+});
+
+test('Illustrator mascara-objeto: grupo já recortado usa geometricBounds da máscara e nome padrão quando sem nome', () => {
+  const { doc, layer, container, inserir } = documentoMascaraObjeto();
+  const grupoRecortado = inserir(container('GroupItem', { name: '', clipped: true, visibleBounds: [-500, 800, 900, -400] }), layer);
+  inserir({ typename: 'PathItem', name: 'Arte grande', editable: true, clipping: false, guides: false }, grupoRecortado);
+  inserir({
+    typename: 'CompoundPathItem',
+    name: 'Recorte composto',
+    editable: true,
+    geometricBounds: [20, 100, 80, 30],
+    pathItems: [{ clipping: true }]
+  }, grupoRecortado);
+  doc.selection = [grupoRecortado];
+
+  const res = executarIllustrator(mascaraObjetoJSX, doc);
+  assert.deepEqual(res.alerts, []);
+  const novoGrupo = doc.selection[0];
+  assert.equal(novoGrupo.name, 'Recorte do objeto');
+  assert.deepEqual(novoGrupo.pageItems[0].points, [[20, 100], [80, 100], [80, 30], [20, 30]]);
+  assert.equal(novoGrupo.pageItems[1], grupoRecortado);
+});
+
+test('Illustrator mascara-objeto: recusa documento ausente, seleções inválidas e restaura em falha parcial', () => {
+  const semDoc = executarIllustrator(mascaraObjetoJSX, null);
+  assert.match(semDoc.alerts[0], /Abra um documento/);
+
+  const { doc: docTxt } = documentoMascaraObjeto();
+  docTxt.selection = { typename: 'TextRange', length: 1 };
+  assert.match(executarIllustrator(mascaraObjetoJSX, docTxt).alerts[0], /único objeto ou grupo/);
+
+  const { doc: docGuia, layer: layerGuia, inserir: inserirGuia } = documentoMascaraObjeto();
+  const guia = inserirGuia({ typename: 'PathItem', editable: true, clipping: false, guides: true, visibleBounds: [0, 10, 10, 0] }, layerGuia);
+  docGuia.selection = [guia];
+  assert.match(executarIllustrator(mascaraObjetoJSX, docGuia).alerts[0], /Máscara do objeto/);
+  assert.deepEqual(layerGuia.pageItems, [guia]);
+
+  const { doc: docZero, layer: layerZero, inserir: inserirZero } = documentoMascaraObjeto();
+  const linha = inserirZero({ typename: 'PathItem', editable: true, clipping: false, guides: false, visibleBounds: [10, 50, 10, 0] }, layerZero);
+  docZero.selection = [linha];
+  assert.match(executarIllustrator(mascaraObjetoJSX, docZero).alerts[0], /largura e altura visíveis/);
+  assert.deepEqual(layerZero.pageItems, [linha]);
+
+  const { doc: docErro, layer: layerErro, inserir: inserirErro } = documentoMascaraObjeto({ falharMoveParaGrupo: true });
+  const alvoErro = inserirErro({ typename: 'PathItem', name: 'Item', editable: true, clipping: false, guides: false, visibleBounds: [0, 50, 50, 0] }, layerErro);
+  docErro.selection = [alvoErro];
+  const resErro = executarIllustrator(mascaraObjetoJSX, docErro);
+  assert.match(resErro.alerts[0], /Falha ao mover objeto/);
+  assert.deepEqual(layerErro.pageItems, [alvoErro]);
+  assert.deepEqual(docErro.selection, [alvoErro]);
 });
 
 /* ================================================================== */

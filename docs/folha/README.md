@@ -180,7 +180,7 @@ Em **Janela → Extensões → IBD Ferramentas → Ferramentas**, use **Todas as
 
 | Categoria | Scripts | Painel proposto |
 | --- | --- | --- |
-| Documento e pranchetas | Papel padrão, Peças padrão, Retângulo da prancheta, Máscara da prancheta, Organizar documento | IBD Estúdio |
+| Documento e pranchetas | Papel padrão, Peças padrão, Retângulo da prancheta, Máscara da prancheta, Máscara do objeto, Organizar documento | IBD Estúdio |
 | Guias, cotas e gabaritos | Margem de segurança, Guias da seleção, Cotar seleção, Gabaritos | IBD Estúdio |
 | Editorial e calendários | Cadernos, Calendários, Estruturas de calendário | IBD Estúdio |
 | Imposição | Frente e verso, Livretos. Inclui também a tela Folha para montagem de peças. | IBD Produção |
@@ -189,7 +189,7 @@ Em **Janela → Extensões → IBD Ferramentas → Ferramentas**, use **Todas as
 
 ### Proposta para dois painéis no Illustrator
 
-- **IBD Estúdio** usa um lápis sobre uma prancheta como ícone e reúne 12 scripts para preparar arquivos, criar formatos e montar peças editoriais. Em um caderno, esse painel cobre a criação do miolo, as guias de encadernação e a organização das pranchetas.
+- **IBD Estúdio** usa um lápis sobre uma prancheta como ícone e reúne 13 scripts para preparar arquivos, criar formatos e montar peças editoriais. Em um caderno, esse painel cobre a criação do miolo, as guias de encadernação e a organização das pranchetas.
 - **IBD Produção** usa uma folha conferida como ícone e reúne 9 scripts e a tela Folha. Em um cartão frente e verso, esse painel cobre o preflight da arte, a montagem da folha de máquina e a exportação do PDF com o preset escolhido para o RIP.
 
 O instalador poderia entregar os dois painéis juntos. Cada um teria uma entrada no menu **Janela → Extensões**, busca e atalhos próprios. O catálogo, a lógica de imposição, os scripts e a ponte com o Illustrator seriam compartilhados. Os mesmos IDs de ferramentas permitiriam reaproveitar favoritos e preferências na migração.
@@ -205,3 +205,11 @@ O painel usa Space Grotesk incluída no instalador. Grade, lista e visibilidade 
 3. O Illustrator agrupa a arte selecionável em **Recorte · [nome da prancheta]**. O retângulo de corte fica no topo do grupo, nas quatro bordas exatas da prancheta.
 
 A arte continua editável dentro do grupo. O trecho da arte recortada fora da prancheta fica oculto. Guias e elementos bloqueados ou ocultos ficam fora do grupo.
+
+### Máscara do objeto
+
+1. Com a ferramenta Seleção (`V`), selecione um único objeto ou grupo inteiro e editável.
+2. Em **Ferramentas → Documento e pranchetas**, clique em **Máscara do objeto**.
+3. O Illustrator envolve a seleção em **Recorte · [nome do objeto]** (ou **Recorte do objeto**, quando sem nome), na mesma posição do painel Camadas, com um retângulo de corte chamado **Limite do objeto** ajustado aos limites visíveis da seleção.
+
+Quando a seleção já é um grupo recortado, a nova máscara usa os limites geométricos da máscara existente para ignorar arte escondida fora do recorte. Guias, máscaras isoladas e trechos em edição de texto são recusados sem alterar o documento.

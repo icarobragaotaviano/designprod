@@ -414,6 +414,56 @@
       }
     ]
   },
+  "ai-mascara-objeto": {
+    "rotulo": "Máscara do objeto",
+    "cor": "#68a8e8",
+    "paths": [
+      {
+        "tipo": "rect",
+        "x": 5,
+        "y": 5,
+        "w": 14,
+        "h": 14,
+        "rx": 1,
+        "stroke": true
+      },
+      {
+        "tipo": "circle",
+        "cx": 12,
+        "cy": 12,
+        "r": 4,
+        "stroke": true
+      },
+      {
+        "tipo": "circle",
+        "cx": 5,
+        "cy": 5,
+        "r": 1.3,
+        "fill": true
+      },
+      {
+        "tipo": "circle",
+        "cx": 19,
+        "cy": 5,
+        "r": 1.3,
+        "fill": true
+      },
+      {
+        "tipo": "circle",
+        "cx": 5,
+        "cy": 19,
+        "r": 1.3,
+        "fill": true
+      },
+      {
+        "tipo": "circle",
+        "cx": 19,
+        "cy": 19,
+        "r": 1.3,
+        "fill": true
+      }
+    ]
+  },
   "ai-camadas": {
     "rotulo": "Organizar documento",
     "cor": "#68a8e8",
