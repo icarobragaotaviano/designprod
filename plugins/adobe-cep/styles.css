@@ -68,6 +68,19 @@ body {
 .rodape.sucesso { color: var(--sucesso); }
 .vazio { width: 100%; padding: 24px 12px; color: var(--texto-secundario); text-align: center; font-size: 11px; }
 .vazio-btn { margin-top: 10px; padding: 4px 12px; border-radius: 12px; border: 1px solid var(--acento); background: transparent; color: var(--acento); font-size: 11px; font-weight: 600; cursor: pointer; }
+#sel-categoria {
+  min-width: 0; max-width: 100%; min-height: 26px; padding: 2px 4px;
+  border: 1px solid var(--borda); border-radius: 4px;
+  background: var(--superficie); color: var(--texto); font-size: 11px;
+}
+.barra-ferramentas #sel-categoria { flex: 1 1 115px; }
+.barra-ferramentas .modo-grupo { flex: none; margin-left: auto; }
+.categoria-titulo {
+  grid-column: 1 / -1; margin: 0; padding: 5px 0;
+  color: var(--texto-secundario); font-size: 11px; font-weight: 650;
+  border-bottom: 1px solid var(--borda);
+}
+.modo-lista .categoria-titulo { padding: 8px 10px 5px; }
 
 .modo-btn-gerenciar { position: relative; width: auto; min-width: 26px; padding: 0 5px; gap: 3px; }
 .ocultas-badge { padding: 0 4px; border-radius: 7px; background: rgba(242, 156, 166, 0.22); color: var(--erro); font-size: 9px; font-weight: 700; }
@@ -118,6 +131,8 @@ button:focus, input:focus, select:focus, summary:focus {
 }
 .barra-ferramentas {
   display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
   align-items: center;
   justify-content: space-between;
   padding: 6px 10px;

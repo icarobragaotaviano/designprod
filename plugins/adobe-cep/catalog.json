@@ -2,6 +2,32 @@
   "marca": "IBD",
   "versao": "0.1.0",
   "geradoPor": "tools/build-catalog.mjs",
+  "categoriasIllustrator": [
+    {
+      "id": "documento",
+      "titulo": "Documento e pranchetas"
+    },
+    {
+      "id": "guias",
+      "titulo": "Guias, cotas e gabaritos"
+    },
+    {
+      "id": "editorial",
+      "titulo": "Editorial e calendários"
+    },
+    {
+      "id": "imposicao",
+      "titulo": "Imposição"
+    },
+    {
+      "id": "acabamento",
+      "titulo": "Corte e acabamento"
+    },
+    {
+      "id": "preflight",
+      "titulo": "Preflight e exportação"
+    }
+  ],
   "ferramentas": [
     {
       "id": "affinity/deslocamento-expandir-contorno",
@@ -188,7 +214,9 @@
         "rodapé",
         "wire-o"
       ],
-      "doc": "docs/folha/README.md"
+      "doc": "docs/folha/README.md",
+      "categoria": "editorial",
+      "ordemCategoria": 0
     },
     {
       "id": "illustrator/calendario-anual",
@@ -208,7 +236,9 @@
         "feriados",
         "rodapé"
       ],
-      "doc": "docs/folha/README.md"
+      "doc": "docs/folha/README.md",
+      "categoria": "editorial",
+      "ordemCategoria": 1
     },
     {
       "id": "illustrator/criar-papel-padrao",
@@ -230,7 +260,9 @@
         "t4",
         "t8",
         "t9"
-      ]
+      ],
+      "categoria": "documento",
+      "ordemCategoria": 0
     },
     {
       "id": "illustrator/criar-peca-padrao",
@@ -249,7 +281,9 @@
         "etiqueta",
         "prancheta",
         "documento"
-      ]
+      ],
+      "categoria": "documento",
+      "ordemCategoria": 1
     },
     {
       "id": "illustrator/deslocamento-expandir-contorno",
@@ -268,7 +302,9 @@
         "sangria",
         "expand"
       ],
-      "doc": "docs/ferramentas-vetor.md"
+      "doc": "docs/ferramentas-vetor.md",
+      "categoria": "acabamento",
+      "ordemCategoria": 1
     },
     {
       "id": "illustrator/enobrecimento",
@@ -288,7 +324,9 @@
         "máscara",
         "enobrecimento"
       ],
-      "doc": "docs/folha/README.md"
+      "doc": "docs/folha/README.md",
+      "categoria": "acabamento",
+      "ordemCategoria": 3
     },
     {
       "id": "illustrator/estruturas-calendario",
@@ -311,7 +349,9 @@
         "fibra",
         "pôster"
       ],
-      "doc": "docs/folha/README.md"
+      "doc": "docs/folha/README.md",
+      "categoria": "editorial",
+      "ordemCategoria": 2
     },
     {
       "id": "illustrator/exportar-pranchetas",
@@ -326,7 +366,9 @@
         "export",
         "pranchetas",
         "lote"
-      ]
+      ],
+      "categoria": "preflight",
+      "ordemCategoria": 2
     },
     {
       "id": "illustrator/gabaritos-pre-impressao",
@@ -347,7 +389,9 @@
         "espiral",
         "sangria"
       ],
-      "doc": "docs/folha/README.md"
+      "doc": "docs/folha/README.md",
+      "categoria": "guias",
+      "ordemCategoria": 3
     },
     {
       "id": "illustrator/guias-selecao-margem",
@@ -364,7 +408,9 @@
         "selecao",
         "arte-final"
       ],
-      "doc": "docs/guias-e-sangria.md"
+      "doc": "docs/guias-e-sangria.md",
+      "categoria": "guias",
+      "ordemCategoria": 1
     },
     {
       "id": "illustrator/imposicao-frente-verso",
@@ -383,7 +429,9 @@
         "sangria",
         "refilo"
       ],
-      "doc": "docs/folha/README.md"
+      "doc": "docs/folha/README.md",
+      "categoria": "imposicao",
+      "ordemCategoria": 0
     },
     {
       "id": "illustrator/imposicao-livretos",
@@ -402,7 +450,9 @@
         "sangria",
         "refilo"
       ],
-      "doc": "docs/folha/README.md"
+      "doc": "docs/folha/README.md",
+      "categoria": "imposicao",
+      "ordemCategoria": 1
     },
     {
       "id": "illustrator/impressao-e-corte",
@@ -423,7 +473,9 @@
         "sangria",
         "imposicao"
       ],
-      "doc": "docs/folha/README.md"
+      "doc": "docs/folha/README.md",
+      "categoria": "acabamento",
+      "ordemCategoria": 2
     },
     {
       "id": "illustrator/marcas-corte-vinco",
@@ -442,7 +494,9 @@
         "refile",
         "guilhotina"
       ],
-      "doc": "docs/folha/README.md"
+      "doc": "docs/folha/README.md",
+      "categoria": "acabamento",
+      "ordemCategoria": 0
     },
     {
       "id": "illustrator/margem-seguranca-guias",
@@ -460,7 +514,9 @@
         "prancheta",
         "acabamento"
       ],
-      "doc": "docs/ferramentas-vetor.md"
+      "doc": "docs/ferramentas-vetor.md",
+      "categoria": "guias",
+      "ordemCategoria": 0
     },
     {
       "id": "illustrator/organizacao-documento",
@@ -482,7 +538,9 @@
         "links",
         "renomear"
       ],
-      "doc": "docs/folha/README.md"
+      "doc": "docs/folha/README.md",
+      "categoria": "documento",
+      "ordemCategoria": 3
     },
     {
       "id": "illustrator/preflight-digital",
@@ -503,7 +561,9 @@
         "pdfx",
         "rip"
       ],
-      "doc": "docs/folha/README.md"
+      "doc": "docs/folha/README.md",
+      "categoria": "preflight",
+      "ordemCategoria": 1
     },
     {
       "id": "illustrator/preflight-express",
@@ -522,7 +582,9 @@
         "tipografia",
         "curvas"
       ],
-      "doc": "docs/folha/README.md"
+      "doc": "docs/folha/README.md",
+      "categoria": "preflight",
+      "ordemCategoria": 0
     },
     {
       "id": "illustrator/retangulo-prancheta",
@@ -542,7 +604,9 @@
         "trimbox",
         "gabarito"
       ],
-      "doc": "docs/folha/README.md"
+      "doc": "docs/folha/README.md",
+      "categoria": "documento",
+      "ordemCategoria": 2
     },
     {
       "id": "illustrator/texto-dimensoes-objeto",
@@ -560,7 +624,9 @@
         "cota",
         "producao"
       ],
-      "doc": "docs/ferramentas-vetor.md"
+      "doc": "docs/ferramentas-vetor.md",
+      "categoria": "guias",
+      "ordemCategoria": 2
     },
     {
       "id": "indesign/exportar-paginas-pdf",

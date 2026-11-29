@@ -5,6 +5,7 @@
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { resolverIconeId } from './icones.mjs';
+import { categoriasIllustrator } from './categorias-illustrator.mjs';
 
 export const APPS = {
   photoshop: { nome: 'Photoshop', extensaoScript: 'jsx' },
@@ -66,6 +67,14 @@ export async function montarCatalogo(raiz) {
   const marca = JSON.parse(await readFile(path.join(raiz, 'brand.config.json'), 'utf8'));
   const ferramentas = [];
   const problemas = [];
+  const atribuicoes = new Map();
+  for (const { id, scripts } of categoriasIllustrator) {
+    for (const [ordem, nome] of scripts.entries()) {
+      const chave = `illustrator/${nome}`;
+      if (atribuicoes.has(chave)) problemas.push(`Categoria duplicada para ${chave}.`);
+      atribuicoes.set(chave, { categoria: id, ordemCategoria: ordem });
+    }
+  }
 
   for (const [appId, appInfo] of Object.entries(APPS)) {
     const dirScripts = path.join(raiz, 'apps', appId, 'scripts');
@@ -112,6 +121,7 @@ export async function montarCatalogo(raiz) {
       // Opcional: pagina de documentacao da ferramenta. A chave so entra no
       // catalogo quando existe, para nao encher o arquivo de nulos.
       if (meta.doc) ferramenta.doc = meta.doc;
+      if (atribuicoes.has(meta.id)) Object.assign(ferramenta, atribuicoes.get(meta.id));
       ferramentas.push(ferramenta);
     }
 
@@ -145,6 +155,9 @@ export async function montarCatalogo(raiz) {
   }
 
   const ids = ferramentas.map((f) => f.id);
+  for (const id of atribuicoes.keys()) {
+    if (!ids.includes(id)) problemas.push(`Categoria aponta para um script ausente: ${id}.`);
+  }
   const duplicados = ids.filter((id, i) => ids.indexOf(id) !== i);
   for (const id of new Set(duplicados)) problemas.push(`id duplicado no catalogo: ${id}`);
 
@@ -153,6 +166,7 @@ export async function montarCatalogo(raiz) {
       marca: marca.nome,
       versao: marca.versao,
       geradoPor: 'tools/build-catalog.mjs',
+      categoriasIllustrator: categoriasIllustrator.map(({ id, titulo }) => ({ id, titulo })),
       ferramentas: ferramentas.sort((a, b) => a.id.localeCompare(b.id))
     },
     problemas

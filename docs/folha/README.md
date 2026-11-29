@@ -173,3 +173,25 @@ Abra **Estruturas de calendário** na vitrine e execute o JSX no Illustrator. Us
 5. Salve o AI e use **Fechar PDF/X**. Escolha um preset instalado e aprovado para seu RIP, com `PDF/X-4` ou `PDF/X-1a` no nome conforme a saída escolhida. O preset define o *Output Intent*. Depois da exportação, o relatório acompanha o PDF com o mapa estimado de cliques e as ocorrências.
 
 O preflight verifica cores e geometria expostas pelo Illustrator. O PPI é medido em JPEG vinculado. Gradientes, imagens de outros tipos, arquivos vinculados fechados e aparências complexas podem exigir conferência no PDF. O contador real de cliques, a validação de conformidade PDF/X e as separações de quinta cor devem ser conferidos no RIP ou no Acrobat Preflight.
+
+## Categorias do DesignProd no Illustrator
+
+Em **Janela → Extensões → IBD Ferramentas → Ferramentas**, use **Todas as categorias** para percorrer o catálogo na ordem de trabalho. Selecione uma categoria para enxugar a lista. A busca por nome, descrição ou tag funciona com ou sem acentos e pode ser combinada com **Favoritos**.
+
+| Categoria | Scripts | Painel proposto |
+| --- | --- | --- |
+| Documento e pranchetas | Papel padrão, peça gráfica padrão, retângulo da prancheta, organização de camadas e pranchetas | IBD Estúdio |
+| Guias, cotas e gabaritos | Margem de segurança interna, guias externas pela seleção, cotas da seleção, gabaritos de pré-impressão | IBD Estúdio |
+| Editorial e calendários | Caderno paramétrico, calendário anual, estruturas de calendário | IBD Estúdio |
+| Imposição | Frente e verso, livretos. Inclui também a tela Folha para montagem de peças. | IBD Produção |
+| Corte e acabamento | Marcas externas de corte e vinco, contorno deslocado, montagem para impressão e corte, enobrecimento e prova de registro | IBD Produção |
+| Preflight e exportação | Preflight express, preflight digital, exportação de pranchetas em lote | IBD Produção |
+
+### Proposta para dois painéis no Illustrator
+
+- **IBD Estúdio** reúne 11 scripts para preparar arquivos, criar formatos e montar peças editoriais. Em um caderno, esse painel cobre a criação do miolo, as guias de encadernação e a organização das pranchetas.
+- **IBD Produção** reúne 9 scripts e a tela Folha. Em um cartão frente e verso, esse painel cobre o preflight da arte, a montagem da folha de máquina e a exportação do PDF com o preset escolhido para o RIP.
+
+O instalador poderia entregar os dois painéis juntos. Cada um teria uma entrada no menu **Janela → Extensões**, busca e atalhos próprios. O catálogo, a lógica de imposição, os scripts e a ponte com o Illustrator seriam compartilhados. Os mesmos IDs de ferramentas permitiriam reaproveitar favoritos e preferências na migração.
+
+Um terceiro painel faria sentido se o trabalho editorial ganhar uma rotina maior de cadernos, calendários e capas, ou se a estação de recorte operar separadamente. A primeira versão da divisão pode partir dos dois painéis acima e do volume atual de ferramentas.

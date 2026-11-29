@@ -23,6 +23,7 @@
   var env = cs.getHostEnvironment();
   var appDetectado = MAPA_HOST[env && env.appName] || 'illustrator';
   var appAtivo = appDetectado;
+  var atalhosDocumento;
   if (env && env.appName === 'ILST' && window.IBDIniciarFolha) {
     var ferramentas = document.getElementById('vista-ferramentas');
     var rodape = document.getElementById('rodape-ferramentas');
@@ -42,7 +43,7 @@
     abrirFerramentas.addEventListener('click', function () { mostrarFolha(false); });
     abrirFolha.addEventListener('click', function () { mostrarFolha(true); });
     document.getElementById('vistas-painel').hidden = false;
-    ligarAtalhos('atalhos-documento');
+    atalhosDocumento = ligarAtalhos('atalhos-documento');
     ligarAtalhos('atalhos-imposicao', document.getElementById('status-imposicao'));
   }
 
@@ -79,6 +80,8 @@
   var elVersao = document.getElementById('versao');
   var elFavContador = document.getElementById('fav-contador');
   var elAbas = document.getElementById('abas');
+  var elCategoria = document.getElementById('sel-categoria');
+  var rotuloVisualizacao = document.getElementById('rotulo-visualizacao');
   var btnGrade = document.getElementById('modo-grade');
   var btnLista = document.getElementById('modo-lista');
   var btnGerenciar = document.getElementById('btn-gerenciar');
@@ -136,17 +139,57 @@
     });
   }
 
+  var categorias = (catalogo.categoriasIllustrator || []).slice();
+  if (categorias.length && scriptsDoApp('illustrator').some(function (f) { return !f.categoria; })) {
+    categorias.push({ id: 'outros', titulo: 'Outras ferramentas' });
+  }
+  var categoriasPorId = {};
+  categorias.forEach(function (grupo) {
+    categoriasPorId[grupo.id] = grupo;
+    var opcao = document.createElement('option');
+    opcao.value = grupo.id;
+    opcao.textContent = grupo.titulo;
+    elCategoria.appendChild(opcao);
+  });
+
+  function temCategorias() { return appAtivo === 'illustrator' && categorias.length > 0; }
+  function categoriaDe(f) { return f.categoria || 'outros'; }
+
+  function buscaNormalizada(s) {
+    var texto = s.toLowerCase();
+    return texto.normalize ? texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : texto;
+  }
+
   function filtrar(incluirOcultas) {
-    var termo = elFiltro.value.trim().toLowerCase();
+    var termo = buscaNormalizada(elFiltro.value.trim());
+    var categoria = temCategorias() ? elCategoria.value : '';
     return scriptsDoApp(appAtivo).filter(function (f) {
       if (!incluirOcultas && ehOculta(f.id)) return false;
       if (!incluirOcultas && abaAtiva === 'favoritos' && !ehFav(f.id)) return false;
+      if (categoria && categoriaDe(f) !== categoria) return false;
       if (!termo) return true;
-      return (
-        f.titulo.toLowerCase().indexOf(termo) > -1 ||
-        f.descricao.toLowerCase().indexOf(termo) > -1 ||
-        (f.tags || []).join(' ').toLowerCase().indexOf(termo) > -1
-      );
+      var grupo = temCategorias() ? categoriasPorId[categoriaDe(f)] : null;
+      var campos = [f.titulo, f.descricao, (f.tags || []).join(' '), grupo ? grupo.titulo : ''];
+      return campos.some(function (campo) { return buscaNormalizada(campo).indexOf(termo) > -1; });
+    });
+  }
+
+  function renderPorCategoria(ferramentas, renderItem) {
+    if (!temCategorias()) {
+      ferramentas.forEach(renderItem);
+      return;
+    }
+    categorias.forEach(function (grupo) {
+      var itens = ferramentas.filter(function (f) { return categoriaDe(f) === grupo.id; });
+      if (!itens.length) return;
+      if (!elCategoria.value) {
+        var titulo = document.createElement('h2');
+        titulo.className = 'categoria-titulo';
+        titulo.textContent = grupo.titulo;
+        elLista.appendChild(titulo);
+      }
+      itens.sort(function (a, b) { return (a.ordemCategoria || 0) - (b.ordemCategoria || 0); });
+      itens.forEach(renderItem);
     });
   }
 
@@ -181,6 +224,7 @@
         } : status);
       };
     });
+    return bloco.hidden ? null : bloco;
   }
 
   function executar(f, informar) {
@@ -236,7 +280,7 @@
     barra.appendChild(acoes);
     elLista.appendChild(barra);
 
-    todas.forEach(function (f) {
+    renderPorCategoria(todas, function (f) {
       var oculta = ehOculta(f.id);
       var row = document.createElement('label');
       row.className = 'gerenciar-item' + (oculta ? ' oculta' : '');
@@ -268,6 +312,12 @@
 
   function render() {
     elNomeHost.textContent = NOMES_APP[appAtivo] || appAtivo;
+    elCategoria.hidden = !temCategorias();
+    rotuloVisualizacao.hidden = temCategorias();
+    if (atalhosDocumento) {
+      atalhosDocumento.hidden = appAtivo !== 'illustrator' || gerenciando ||
+        abaAtiva === 'favoritos' || (temCategorias() && !!elCategoria.value) || !!elFiltro.value.trim();
+    }
     var doApp = scriptsDoApp(appAtivo);
     var ocultasDoApp = doApp.filter(function (f) { return ehOculta(f.id); }).length;
     var favCount = favoritos.filter(function (id) {
@@ -301,10 +351,8 @@
       var vazio = document.createElement('div');
       vazio.className = 'vazio';
       vazio.textContent = abaAtiva === 'favoritos'
-        ? 'Nenhum favorito visivel neste software. Clique na estrela ☆ para fixar.'
-        : (ocultasDoApp > 0
-            ? 'Nenhuma ferramenta visivel (' + ocultasDoApp + ' oculta(s)).'
-            : 'Nenhuma ferramenta encontrada.');
+        ? 'Nenhum favorito com estes filtros.'
+        : 'Nenhuma ferramenta com estes filtros.';
       if (ocultasDoApp > 0) {
         var br = document.createElement('br');
         var btnReexibir = document.createElement('button');
@@ -319,7 +367,7 @@
       return;
     }
 
-    visiveis.forEach(function (f) {
+    renderPorCategoria(visiveis, function (f) {
       var iconeId = f.icone || icones.resolverIconeId(f.id, f.tipo);
       if (modoVis === 'grade') {
         var tile = document.createElement('div');
@@ -379,6 +427,7 @@
   }
 
   elFiltro.addEventListener('input', render);
+  elCategoria.addEventListener('change', render);
   elSelApp.addEventListener('change', function () {
     appAtivo = elSelApp.value;
     render();
