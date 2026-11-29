@@ -92,9 +92,11 @@ function uiMock(config) {
       if(config.value!==undefined) value.text=String(config.value);
       const units=all.filter(e=>e.type==='dropdownlist');
       if(config.unit) units[0].selection=units[0].items.find(x=>x.text===config.unit);
+      if(config.unitStringObject) units[0].selection.text=new String(units[0].selection.text);
       if(config.mode!==undefined) units[1].selection=config.mode;
-      const checkbox=all.find(e=>e.type==='checkbox');
-      if(checkbox && config.checkbox!==undefined) checkbox.value=config.checkbox;
+      const checkboxes=all.filter(e=>e.type==='checkbox');
+      if(checkboxes[0] && config.checkbox!==undefined) checkboxes[0].value=config.checkbox;
+      if(checkboxes[1] && config.limited!==undefined) checkboxes[1].value=config.limited;
       if(value.onChanging) value.onChanging();
       const ok=all.find(e=>e.properties && e.properties.name==='ok');
       if(!ok.enabled) return 0;
@@ -383,6 +385,30 @@ test('AI: opção de traços usa limites visíveis ou geométricos',()=> {
   assert.deepEqual(aiGuideCoords(r,'V'),[98,502]);
   const s=runAI({value:0,unit:'px',selection:[selected],checkbox:false});
   assert.deepEqual(aiGuideCoords(s,'V'),[100,500]);
+});
+test('AI: guias limitadas mantêm o comprimento geométrico com margem externa e traço',()=> {
+  const pt=72/25.4, w=10*pt, h=7*pt, m=3*pt;
+  const selected=item('PathItem',[100,500,100+w,500-h],[99,501,101+w,499-h]);
+  const r=runAI({value:3,unit:'mm',selection:[selected],limited:true,unitStringObject:true});
+  const paths=r.layers[1].paths;
+  assert.equal(paths.length,8);
+  approx(aiGuideCoords(r,'V')[0],99-m);
+  approx(aiGuideCoords(r,'H')[3],501+m);
+  for (const p of paths) {
+    const [a,b]=p.points;
+    if (p.name.endsWith('/ V')) {
+      assert.equal(a[0],b[0]); approx(a[1],500); approx(b[1],500-h);
+    } else {
+      assert.equal(a[1],b[1]); approx(a[0],100); approx(b[0],100+w);
+    }
+    assert.equal(p.guides,true);
+  }
+});
+test('AI: em guias limitadas, uma seleção linear só gera segmentos com extensão',()=> {
+  const selected=item('PathItem',[100,500,100,400],[99,501,101,399]);
+  const r=runAI({value:0,unit:'mm',selection:[selected],limited:true});
+  assert.equal(r.layers[1].paths.length,2);
+  assert.ok(r.layers[1].paths.every(p=>p.name.endsWith('/ V') && p.points[0][1]-p.points[1][1]===100));
 });
 test('AI: grupo recortado usa máscara e ignora arte que ultrapassa o recorte',()=> {
   const clip=item('PathItem',[100,500,500,300]); clip.clipping=true;

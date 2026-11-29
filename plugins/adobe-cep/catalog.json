@@ -396,12 +396,12 @@
     {
       "id": "illustrator/guias-selecao-margem",
       "titulo": "Guias da seleção",
-      "descricao": "Crie guias externas ao redor dos objetos selecionados, com recuo ajustável.",
+      "descricao": "Crie guias nos limites da seleção, com margem ajustável e opção de comprimento limitado.",
       "app": "illustrator",
       "tipo": "script",
       "icone": "ai-guias-selecao",
       "arquivo": "apps/illustrator/scripts/guias-selecao-margem.jsx",
-      "versao": "1.0.1",
+      "versao": "1.1.0",
       "tags": [
         "guias",
         "margem",
@@ -519,6 +519,27 @@
       "ordemCategoria": 0
     },
     {
+      "id": "illustrator/mascara-prancheta",
+      "titulo": "Máscara da prancheta",
+      "descricao": "Agrupe a arte editável da prancheta ativa em uma máscara de corte no tamanho exato dela.",
+      "app": "illustrator",
+      "tipo": "script",
+      "icone": "ai-mascara-prancheta",
+      "arquivo": "apps/illustrator/scripts/mascara-prancheta.jsx",
+      "versao": "1.0.0",
+      "tags": [
+        "máscara",
+        "clipping mask",
+        "recorte",
+        "prancheta",
+        "agrupar",
+        "arte-final"
+      ],
+      "doc": "docs/folha/README.md",
+      "categoria": "documento",
+      "ordemCategoria": 3
+    },
+    {
       "id": "illustrator/organizacao-documento",
       "titulo": "Organizar documento",
       "descricao": "Separe objetos por tipo e renomeie camadas e pranchetas em lote.",
@@ -540,7 +561,7 @@
       ],
       "doc": "docs/folha/README.md",
       "categoria": "documento",
-      "ordemCategoria": 3
+      "ordemCategoria": 4
     },
     {
       "id": "illustrator/preflight-digital",

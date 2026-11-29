@@ -7,6 +7,7 @@ export const categoriasIllustrator = [
       'criar-papel-padrao',
       'criar-peca-padrao',
       'retangulo-prancheta',
+      'mascara-prancheta',
       'organizacao-documento'
     ]
   },

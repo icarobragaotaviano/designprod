@@ -350,6 +350,70 @@
       }
     ]
   },
+  "ai-mascara-prancheta": {
+    "rotulo": "Máscara da prancheta",
+    "cor": "#68a8e8",
+    "paths": [
+      {
+        "tipo": "rect",
+        "x": 5,
+        "y": 5,
+        "w": 14,
+        "h": 14,
+        "rx": 1,
+        "stroke": true
+      },
+      {
+        "tipo": "line",
+        "x1": 5,
+        "y1": 14,
+        "x2": 10,
+        "y2": 9
+      },
+      {
+        "tipo": "line",
+        "x1": 10,
+        "y1": 9,
+        "x2": 16,
+        "y2": 15
+      },
+      {
+        "tipo": "line",
+        "x1": 16,
+        "y1": 15,
+        "x2": 19,
+        "y2": 12
+      },
+      {
+        "tipo": "line",
+        "x1": 2.5,
+        "y1": 7.5,
+        "x2": 2.5,
+        "y2": 2.5
+      },
+      {
+        "tipo": "line",
+        "x1": 2.5,
+        "y1": 2.5,
+        "x2": 7.5,
+        "y2": 2.5
+      },
+      {
+        "tipo": "line",
+        "x1": 16.5,
+        "y1": 21.5,
+        "x2": 21.5,
+        "y2": 21.5
+      },
+      {
+        "tipo": "line",
+        "x1": 21.5,
+        "y1": 21.5,
+        "x2": 21.5,
+        "y2": 16.5
+      }
+    ]
+  },
   "ai-camadas": {
     "rotulo": "Organizar documento",
     "cor": "#68a8e8",

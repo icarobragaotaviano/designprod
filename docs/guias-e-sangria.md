@@ -1,10 +1,10 @@
 # Remendos de adesivos, guias e sangria — Photoshop e Illustrator
 
-Remendos de adesivos 1.1.0 · Sangria e Illustrator 1.0.0 · 21/09/2026 · Caixas de diálogo em português.
+Remendos de adesivos 1.1.0 · Sangria 1.0.0 · Guias do Illustrator 1.1.0 · Caixas de diálogo em português.
 
 Três scripts `.jsx` independentes para os aplicativos Adobe de desktop. Cada arquivo funciona sozinho, sem instalar plugin ou copiar outros arquivos junto dele.
 
-**Estado desta entrega:** código e cálculos verificados localmente; a execução e a aparência dos diálogos dentro do Photoshop e do Illustrator ainda precisam ser validadas. Não há garantia de compatibilidade com uma versão específica sem esse teste.
+O modo de guias limitadas foi verificado no Illustrator 2027 com uma seleção de 10 × 7 mm e margem externa de 3 mm. A validação do Photoshop descrita aqui cobre cálculos e contratos simulados.
 
 Baixe o [kit atualizado v1.1](../downloads/kit-remendos-guias-e-sangria-v1.1.zip). A [primeira entrega v1.0](../downloads/kit-guias-e-sangria-v1.zip) permanece como histórico e **não gera documentos de remendos**. O nome do arquivo e o identificador do script no repositório foram mantidos para preservar lançadores e atalhos; o título no catálogo passou a **Remendo de adesivo — seleção e margem**.
 
@@ -99,9 +99,10 @@ Esta versão trabalha com **uma tela única** e recusa documentos com pranchetas
 1. Selecione um ou mais objetos inteiros com a ferramenta Seleção (`V`).
 2. Execute `guias-selecao-margem.jsx`.
 3. Escolha margem, unidade, direção e se deseja incluir a espessura dos traços.
-4. Clique em **Criar guias**.
+4. Marque **Limitar o comprimento das guias à seleção** para criar segmentos com a extensão da caixa geométrica da seleção.
+5. Clique em **Criar guias**.
 
-O script mede o **conjunto selecionado**, não cada objeto separadamente. Ele cria guias reais em uma nova camada bloqueada chamada **Guias — seleção + margem**. As linhas atravessam a região das pranchetas e da seleção. As camadas da arte e as guias anteriores são preservadas.
+O script mede a caixa do **conjunto selecionado** e cria guias reais na camada bloqueada **Guias — seleção + margem**. Com a limitação ativa, uma seleção de 10 × 7 mm gera guias horizontais de 10 mm e verticais de 7 mm. A margem e a espessura dos traços podem alterar a posição das linhas. O comprimento usa a caixa geométrica da seleção. Com a opção desmarcada, as guias percorrem a região das pranchetas como no modo anterior.
 
 Grupos com máscara de recorte usam o retângulo da própria máscara, mesmo que a arte interna seja menor. Objetos girados usam limites horizontais/verticais. A opção de traços utiliza os limites visíveis informados pelo Illustrator; máscaras de opacidade e efeitos vivos complexos não recebem um tratamento específico nesta versão.
 
@@ -128,4 +129,4 @@ npm run catalog
 npm test
 ```
 
-Os três scripts continuam independentes, com os auxiliares incorporados em cada arquivo. `tools/test-guias.cjs` lê os arquivos reais em `apps/`, executa os cálculos e simula os contratos dos aplicativos. São 40 verificações locais, incluindo as de extração de remendos. Elas não substituem a conferência no Photoshop e no Illustrator.
+Os três scripts continuam independentes, com os auxiliares incorporados em cada arquivo. `tools/test-guias.cjs` lê os arquivos reais em `apps/`, executa os cálculos e simula os contratos dos aplicativos. As verificações cobrem extração de remendos, guias longas e guias limitadas. Elas não substituem a conferência no Photoshop e no Illustrator.

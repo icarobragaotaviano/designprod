@@ -180,7 +180,7 @@ Em **Janela → Extensões → IBD Ferramentas → Ferramentas**, use **Todas as
 
 | Categoria | Scripts | Painel proposto |
 | --- | --- | --- |
-| Documento e pranchetas | Papel padrão, Peças padrão, Retângulo da prancheta, Organizar documento | IBD Estúdio |
+| Documento e pranchetas | Papel padrão, Peças padrão, Retângulo da prancheta, Máscara da prancheta, Organizar documento | IBD Estúdio |
 | Guias, cotas e gabaritos | Margem de segurança, Guias da seleção, Cotar seleção, Gabaritos | IBD Estúdio |
 | Editorial e calendários | Cadernos, Calendários, Estruturas de calendário | IBD Estúdio |
 | Imposição | Frente e verso, Livretos. Inclui também a tela Folha para montagem de peças. | IBD Produção |
@@ -189,7 +189,7 @@ Em **Janela → Extensões → IBD Ferramentas → Ferramentas**, use **Todas as
 
 ### Proposta para dois painéis no Illustrator
 
-- **IBD Estúdio** usa um lápis sobre uma prancheta como ícone e reúne 11 scripts para preparar arquivos, criar formatos e montar peças editoriais. Em um caderno, esse painel cobre a criação do miolo, as guias de encadernação e a organização das pranchetas.
+- **IBD Estúdio** usa um lápis sobre uma prancheta como ícone e reúne 12 scripts para preparar arquivos, criar formatos e montar peças editoriais. Em um caderno, esse painel cobre a criação do miolo, as guias de encadernação e a organização das pranchetas.
 - **IBD Produção** usa uma folha conferida como ícone e reúne 9 scripts e a tela Folha. Em um cartão frente e verso, esse painel cobre o preflight da arte, a montagem da folha de máquina e a exportação do PDF com o preset escolhido para o RIP.
 
 O instalador poderia entregar os dois painéis juntos. Cada um teria uma entrada no menu **Janela → Extensões**, busca e atalhos próprios. O catálogo, a lógica de imposição, os scripts e a ponte com o Illustrator seriam compartilhados. Os mesmos IDs de ferramentas permitiriam reaproveitar favoritos e preferências na migração.
@@ -197,3 +197,11 @@ O instalador poderia entregar os dois painéis juntos. Cada um teria uma entrada
 Um terceiro painel faria sentido se o trabalho editorial ganhar uma rotina maior de cadernos, calendários e capas, ou se a estação de recorte operar separadamente. A primeira versão da divisão pode partir dos dois painéis acima e do volume atual de ferramentas.
 
 O painel usa Space Grotesk incluída no instalador. Grade, lista e visibilidade usam [Material Symbols](https://fonts.google.com/icons). As licenças estão incluídas no pacote.
+
+### Máscara da prancheta
+
+1. Ative a prancheta que deseja recortar.
+2. Em **Ferramentas → Documento e pranchetas**, clique em **Máscara da prancheta**.
+3. O Illustrator agrupa a arte selecionável em **Recorte · [nome da prancheta]**. O retângulo de corte fica no topo do grupo, nas quatro bordas exatas da prancheta.
+
+A arte continua editável dentro do grupo. O trecho da arte recortada fora da prancheta fica oculto. Guias e elementos bloqueados ou ocultos ficam fora do grupo.

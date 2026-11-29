@@ -1,24 +1,18 @@
 /**
  * @ibd-id illustrator/guias-selecao-margem
  * @ibd-titulo Guias da seleção
- * @ibd-descricao Crie guias externas ao redor dos objetos selecionados, com recuo ajustável.
+ * @ibd-descricao Crie guias nos limites da seleção, com margem ajustável e opção de comprimento limitado.
  * @ibd-icone ai-guias-selecao
  * @ibd-app illustrator
- * @ibd-versao 1.0.1
+ * @ibd-versao 1.1.0
  * @ibd-tags guias, margem, selecao, arte-final
  * @ibd-doc docs/guias-e-sangria.md
  *
- * Script independente do Kit Guias e Sangria v1.0.
+ * Script independente do Kit Guias e Sangria.
  * Guia: docs/guias-e-sangria.md. Testes locais: npm run test:guias.
- * A execução dentro dos aplicativos Adobe ainda precisa ser validada.
  */
 
 #target illustrator
-/* Kit Guias e Sangria | v1.0 | 21/09/2026
- * ExtendScript/JSX independente, ES3. Windows e macOS desktop.
- * Abra pelo menu Arquivo > Scripts. Consulte docs/guias-e-sangria.md.
- * Valida\u00e7\u00e3o local de l\u00f3gica; execu\u00e7\u00e3o no aplicativo Adobe ainda necess\u00e1ria.
- */
 (function () {
 // Core geom\u00e9trico ES3. Incorporado em cada JSX: n\u00e3o requer arquivos auxiliares.
 var G = (function () {
@@ -44,13 +38,13 @@ var G = (function () {
         return Number(v).toFixed(decimals === undefined ? 2 : decimals).replace(".", ",");
     }
     // Todos os ret\u00e2ngulos internos usam [esquerda, topo, direita, base], y para baixo.
-    function validRect(b) {
+    function validRect(b, allowLine) {
         var i;
         if (!b || b.length !== 4) { throw new Error("N\u00e3o foi poss\u00edvel medir a \u00e1rea."); }
         for (i = 0; i < 4; i++) {
             if (!isFinite(b[i])) { throw new Error("A \u00e1rea cont\u00e9m uma coordenada inv\u00e1lida."); }
         }
-        if (b[2] <= b[0] || b[3] <= b[1]) {
+        if (b[2] < b[0] || b[3] < b[1] || (!allowLine && (b[2] === b[0] || b[3] === b[1]))) {
             throw new Error("A \u00e1rea precisa ter largura e altura maiores que zero.");
         }
         return b;
@@ -73,13 +67,16 @@ var G = (function () {
         for (i = 0; i < rects.length; i++) { validRect(rects[i].b); }
         return rects;
     }
-    function plan(rects) {
+    function plan(rects, span) {
         var out = [], i, j, k, b, candidates, match;
         for (i = 0; i < rects.length; i++) {
             b = rects[i].b;
             candidates = [{axis:"V",p:b[0]}, {axis:"V",p:b[2]},
                 {axis:"H",p:b[1]}, {axis:"H",p:b[3]}];
             for (j = 0; j < candidates.length; j++) {
+                if (span && (candidates[j].axis === "V" ? span[3] === span[1] : span[2] === span[0])) {
+                    continue;
+                }
                 match = false;
                 for (k = 0; k < out.length; k++) {
                     if (out[k].axis === candidates[j].axis &&
@@ -92,6 +89,11 @@ var G = (function () {
             }
         }
         return out;
+    }
+    function guidePoints(guide, span) {
+        return guide.axis === "V"
+            ? [[guide.p, -span[1]], [guide.p, -span[3]]]
+            : [[span[0], -guide.p], [span[2], -guide.p]];
     }
     function bleed(w, h, value, unit, resolution) {
         if (!isFinite(w) || !isFinite(h) || w <= 0 || h <= 0 ||
@@ -125,13 +127,16 @@ var G = (function () {
         var row = w.add("group");
         row.add("statictext", undefined, "Margem em cada lado:");
         var value = row.add("edittext", undefined, "3"); value.characters = 9;
-        var unit = row.add("dropdownlist", undefined, ["mm", "cm", "px", "pt", "in"]); unit.selection = 0;
+        var units = ["mm", "cm", "px", "pt", "in"];
+        var factors = [resolution / 25.4, resolution / 2.54, 1, resolution / 72, resolution];
+        var unit = row.add("dropdownlist", undefined, units); unit.selection = 0;
         var modes = w.add("dropdownlist", undefined,
             ["Externa \u2014 para fora", "Interna \u2014 para dentro", "Interna e externa"]);
         modes.selection = 0;
-        var stroke = null;
+        var stroke = null, limited = null;
         if (isAI) {
             stroke = w.add("checkbox", undefined, "Incluir a espessura dos tra\u00e7os"); stroke.value = true;
+            limited = w.add("checkbox", undefined, "Limitar o comprimento das guias \u00e0 sele\u00e7\u00e3o");
             message(w, "Grupos com m\u00e1scara de recorte usam os limites da m\u00e1scara.\nObjetos girados usam o ret\u00e2ngulo horizontal/vertical que os envolve.", 40);
         } else {
             message(w, "Sele\u00e7\u00f5es irregulares usam o ret\u00e2ngulo que as envolve.\nA margem em mm, cm ou pt considera os " + fmt(resolution, 2) + " ppi do documento.", 40);
@@ -144,9 +149,13 @@ var G = (function () {
         var result = null;
         function read() {
             var b = boundsProvider(stroke ? stroke.value : false);
-            var m = toBase(number(value.text), unit.selection.text, resolution);
+            var index = unit.selection.index, factor = factors[index];
+            var m = number(value.text) * factor;
             var rects = rectangles(b, m, modes.selection.index);
-            return {b:b, rects:rects, guides:plan(rects), margin:m};
+            var span = limited && limited.value ? boundsProvider(false, true) : null;
+            var guides = plan(rects, span);
+            if (!guides.length) { throw Error("A sele\u00e7\u00e3o ficou sem comprimento para as guias."); }
+            return {b:b, rects:rects, guides:guides, span:span, unit:units[index], factor:factor};
         }
         function update() {
             try {
@@ -159,13 +168,19 @@ var G = (function () {
                         if (b[0] < 0 || b[1] < 0 || b[2] > canvas[0] || b[3] > canvas[1]) { outside = true; }
                     }
                 }
-                status.text = outside ? "Algumas guias ficar\u00e3o fora da tela. Este script n\u00e3o aumenta a tela." :
-                    "Margem zero cria apenas as guias dos limites originais.";
+                if (c.span) {
+                    status.text = "Comprimento m\u00e1ximo: " + fmt((c.span[2]-c.span[0])/c.factor) + " " + c.unit +
+                        " na horizontal e " + fmt((c.span[3]-c.span[1])/c.factor) + " " + c.unit + " na vertical. A margem ajusta as posi\u00e7\u00f5es.";
+                } else {
+                    status.text = outside ? "Algumas guias ficar\u00e3o fora da tela. Este script n\u00e3o aumenta a tela." :
+                        "Margem zero cria apenas as guias dos limites originais.";
+                }
                 ok.enabled = true;
             } catch (e) { preview.text = ""; status.text = e.message; ok.enabled = false; }
         }
         value.onChanging = update; unit.onChange = update; modes.onChange = update;
         if (stroke) { stroke.onClick = update; }
+        if (limited) { limited.onClick = update; }
         ok.onClick = function () {
             try { result = read(); w.close(1); } catch (e) { alert(e.message); }
         };
@@ -173,7 +188,7 @@ var G = (function () {
         return w.show() === 1 ? result : null;
     }
     return {number:number, toBase:toBase, fmt:fmt, validRect:validRect, rectangles:rectangles,
-        plan:plan, bleed:bleed, union:union, message:message, marginDialog:marginDialog};
+        plan:plan, guidePoints:guidePoints, bleed:bleed, union:union, message:message, marginDialog:marginDialog};
 }());
 
 
@@ -241,31 +256,32 @@ try {
             throw new Error("Um item selecionado n\u00e3o pode ser medido.\nSelecione objetos inteiros com a ferramenta Sele\u00e7\u00e3o (V).");
         }
     }
-    function selectionBounds(withStroke) {
+    function selectionBounds(withStroke, allowLine) {
         var result = null, j, b;
         for (j = 0; j < savedSelection.length; j++) {
             b = itemBounds(savedSelection[j], withStroke);
             if (b) { result = G.union(result,b); }
         }
         if (!result) { throw new Error("A sele\u00e7\u00e3o cont\u00e9m apenas guias ou itens ocultos."); }
-        return G.validRect(result);
+        return G.validRect(result, allowLine);
     }
     // Detecta sele\u00e7\u00e3o inv\u00e1lida antes de abrir o di\u00e1logo.
     selectionBounds(true);
     var config = G.marginDialog("Guias da sele\u00e7\u00e3o + margem | Illustrator", selectionBounds, 72, true, null);
     if (!config) { return; }
-    var span = null;
-    for (i = 0; i < doc.artboards.length; i++) { span = G.union(span, rectFromAI(doc.artboards[i].artboardRect)); }
-    for (i = 0; i < config.rects.length; i++) { span = G.union(span, config.rects[i].b); }
-    span = [span[0]-36, span[1]-36, span[2]+36, span[3]+36];
+    var span = config.span;
+    if (!span) {
+        for (i = 0; i < doc.artboards.length; i++) { span = G.union(span, rectFromAI(doc.artboards[i].artboardRect)); }
+        for (i = 0; i < config.rects.length; i++) { span = G.union(span, config.rects[i].b); }
+        span = [span[0]-36, span[1]-36, span[2]+36, span[3]+36];
+    }
     newLayer = doc.layers.add();
     newLayer.name = "Guias \u2014 sele\u00e7\u00e3o + margem";
-    newLayer.locked = false; newLayer.visible = true;
+    newLayer.locked = false; newLayer.visible = true; newLayer.printable = false;
     for (i = 0; i < config.guides.length; i++) {
         var guide = config.guides[i], path = newLayer.pathItems.add();
         path.filled = false; path.stroked = false;
-        if (guide.axis === "V") { path.setEntirePath([[guide.p,-span[1]], [guide.p,-span[3]]]); }
-        else { path.setEntirePath([[span[0],-guide.p], [span[2],-guide.p]]); }
+        path.setEntirePath(G.guidePoints(guide, span));
         path.name = guide.name + " / " + guide.axis;
         path.guides = true; path.selected = false;
     }
