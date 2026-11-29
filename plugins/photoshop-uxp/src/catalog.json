@@ -288,12 +288,12 @@
     {
       "id": "illustrator/deslocamento-expandir-contorno",
       "titulo": "Deslocar contorno",
-      "descricao": "Crie um contorno atrás do original e agrupe os dois. Escolha entre aparência editável e caminho expandido.",
+      "descricao": "Desloque uma cópia atrás do original com preenchimento ou traço e escolha entre efeito editável e vetor expandido.",
       "app": "illustrator",
       "tipo": "script",
       "icone": "ai-offset",
       "arquivo": "apps/illustrator/scripts/deslocamento-expandir-contorno.jsx",
-      "versao": "1.1.0",
+      "versao": "1.2.0",
       "tags": [
         "offset",
         "deslocamento",

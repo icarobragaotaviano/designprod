@@ -297,6 +297,7 @@ function documentoContorno(falharCopia = 0) {
       stroked: false,
       duplicate(destino) { return caminho(destino); },
       applyEffect(xml) {
+        this.efeito = xml;
         effects.push(xml);
         if (falharCopia === effects.length) throw new Error('Falha ao aplicar efeito');
       }
@@ -328,31 +329,42 @@ const contornoJSX = 'apps/illustrator/scripts/deslocamento-expandir-contorno.jsx
 
 test('Illustrator: modos de contorno preservam o original na frente e expandem só quando solicitado', () => {
   for (const saida of ['Expandir aparência', 'Manter aparência editável']) {
-    const { doc, layer, originais, effects } = documentoContorno();
-    const res = executarIllustrator(contornoJSX, doc, {
-      'Deslocamento (mm)': 2,
-      'Cantos (Join)': 'Arredondado',
-      'Espessura contorno (pt)': 1.5,
-      'Saída': saida
-    });
-    assert.deepEqual(res.alerts, []);
-    assert.deepEqual(res.menuCmds, saida === 'Expandir aparência' ? ['expandStyle'] : []);
-    assert.equal(doc.selection.length, 2);
-    assert.deepEqual(layer.pageItems, [doc.selection[1], doc.selection[0]]);
-    for (const [i, grupo] of doc.selection.entries()) {
-      const [original, contorno] = grupo.pageItems;
-      assert.equal(original, originais[i]);
-      assert.equal(original.filled, true);
-      assert.equal(original.stroked, false);
-      const [copia] = contorno.pageItems;
-      assert.equal(copia.filled, false);
-      assert.equal(copia.stroked, true);
-      assert.equal(copia.strokeWidth, 1.5);
-      assert.equal(copia.strokeColor.magenta, 100);
+    const editavel = saida === 'Manter aparência editável';
+    for (const pintura of ['Traço', 'Preenchimento']) {
+      const { doc, layer, originais, effects } = documentoContorno();
+      const res = executarIllustrator(contornoJSX, doc, {
+        'Deslocamento (mm)': 2,
+        'Cantos (Join)': 'Arredondado',
+        'Espessura contorno (pt)': 1.5,
+        'Pintura da cópia': pintura,
+        'Saída': saida
+      });
+      assert.deepEqual(res.alerts, []);
+      assert.deepEqual(res.menuCmds, editavel ? [] : ['expandStyle']);
+      assert.equal(doc.selection.length, 2);
+      for (const [i, alvo] of doc.selection.entries()) {
+        const grupo = layer.pageItems[1-i];
+        const [original, fundo] = grupo.pageItems;
+        assert.equal(original, originais[i]);
+        assert.equal(original.filled, true);
+        assert.equal(original.stroked, false);
+        const copia = editavel ? fundo : fundo.pageItems[0];
+        assert.equal(alvo, editavel ? copia : grupo);
+        if (editavel) {
+          assert.equal(copia.name, 'Deslocamento editável');
+          assert.match(copia.efeito, /Adobe Offset Path/);
+        }
+        assert.equal(copia.filled, pintura === 'Preenchimento');
+        assert.equal(copia.stroked, pintura === 'Traço');
+        if (copia.filled) assert.equal(copia.fillColor.magenta, 100);
+        else {
+          assert.equal(copia.strokeWidth, 1.5);
+          assert.equal(copia.strokeColor.magenta, 100);
+        }
+      }
+      assert.equal(effects.length, 2);
+      assert.match(effects[0], /I jntp 0 /);
     }
-    assert.equal(effects.length, 2);
-    assert.match(effects[0], /Adobe Offset Path/);
-    assert.match(effects[0], /I jntp 0 /);
   }
 });
 

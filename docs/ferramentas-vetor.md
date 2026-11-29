@@ -22,9 +22,9 @@ Três rotinas de produção gráfica implementadas para **Adobe Illustrator** (`
 ## Deslocar contorno no Illustrator
 
 1. Selecione a arte com a ferramenta Seleção (V) e abra **IBD Ferramentas → Corte e acabamento → Deslocar contorno**.
-2. Defina o deslocamento, os cantos, a cor e a espessura do traço. Use `+3 mm` para deslocar o caminho para fora ou `-2 mm` para dentro.
+2. Em **Pintura da cópia**, escolha **Preenchimento** para criar uma forma sólida ou **Traço** para criar uma linha com espessura em pontos. Defina o deslocamento, os cantos e a cor. Use `+3 mm` para deslocar o caminho para fora ou `-2 mm` para dentro.
 3. Em **Saída**, escolha **Expandir aparência** para editar os nós do caminho resultante ou **Manter aparência editável** para conservar o efeito. Use **Expandir e unificar contornos** para combinar os contornos de vários objetos.
-4. Clique em **Executar**. O original fica na frente da cópia, no mesmo grupo. Para alterar o deslocamento depois, selecione a cópia dentro do grupo e abra **Janela → Aparência**.
+4. Clique em **Executar**. O original fica na frente da cópia, no mesmo grupo. No modo editável, a cópia **Deslocamento editável** já fica selecionada. Em **Janela → Aparência**, clique no efeito de deslocamento para mudar a distância. Para voltar a esse efeito mais tarde, selecione a mesma cópia no painel **Camadas**.
 
 ---
 
@@ -33,7 +33,7 @@ Três rotinas de produção gráfica implementadas para **Adobe Illustrator** (`
 - **Adobe Illustrator (ExtendScript ES3):**
   - `margem-seguranca-guias.jsx` usa `CoordinateSystem.DOCUMENTCOORDINATESYSTEM` ao ler `artboardRect`, restaura o bloqueio da camada `06_GUIAS` e suporta prancheta ativa ou todas.
   - `texto-dimensoes-objeto.jsx` suporta *Visible Bounds* ou *Geometric Bounds*, vírgula ou ponto decimal, e reposiciona o texto pela caixa real criada.
-  - `deslocamento-expandir-contorno.jsx` aplica `Adobe Offset Path` à cópia. A saída expandida usa `expandStyle` e a unificação opcional usa o comando **Unir** do Pathfinder. Para textos, o script converte somente a cópia em curvas e preserva a edição do texto original.
+  - `deslocamento-expandir-contorno.jsx` aplica `Adobe Offset Path` à cópia. A saída expandida usa `expandStyle` e a unificação opcional usa o comando **Unir** do Pathfinder. A saída editável mantém o texto da cópia editável. Na saída expandida, o script converte a cópia em curvas.
 
 - **CorelDRAW (VBA `.bas`):**
   - Salvos como módulos `.bas` em texto puro (`Attribute VB_Name`) prontos para importar em `GlobalMacros.gms` ou no **Macro Manager** do TraceDraw.

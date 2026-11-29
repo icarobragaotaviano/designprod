@@ -1,10 +1,10 @@
 /**
  * @ibd-id illustrator/deslocamento-expandir-contorno
  * @ibd-titulo Deslocar contorno
- * @ibd-descricao Crie um contorno atrás do original e agrupe os dois. Escolha entre aparência editável e caminho expandido.
+ * @ibd-descricao Desloque uma cópia atrás do original com preenchimento ou traço e escolha entre efeito editável e vetor expandido.
  * @ibd-icone ai-offset
  * @ibd-app illustrator
- * @ibd-versao 1.1.0
+ * @ibd-versao 1.2.0
  * @ibd-tags offset, deslocamento, contorno, faca, sangria, expand
  * @ibd-doc docs/ferramentas-vetor.md
  */
@@ -51,12 +51,11 @@
       legenda: function (v) {
         var off = Number(v.deslocamentoMm);
         var sinal = (!isNaN(off) && off > 0) ? '+' : '';
-        return 'Offset ' + (isNaN(off) ? '?' : sinal + off) + ' mm · ' + (v.cantos || 'Mitra') + ' · traço ' + (v.espessuraPt || 1) + ' pt';
+        return 'Offset ' + (isNaN(off) ? '?' : sinal + off) + ' mm · ' + (v.cantos || 'Mitra') + (v.pintura === 'Preenchimento' ? ' · preenchimento' : ' · traço ' + (v.espessuraPt || 1) + ' pt');
       },
       desenhar: function (g, w, h, v, d) {
         var bw = 116, bh = 54;
         var bx = (w - bw) / 2, by = (h - bh) / 2;
-        d.retangulo(g, bx, by, bw, bh, d.cor(38, 44, 56, 1), d.cor(120, 130, 150, 1), 1);
         var off = Number(v.deslocamentoMm);
         if (isNaN(off)) off = 2;
         var px = Math.max(-18, Math.min(22, off * 4));
@@ -65,11 +64,9 @@
         var ex = (w - ew) / 2, ey = (h - eh) / 2;
         var esp = Math.max(1, Math.min(4, Number(v.espessuraPt) || 1));
         var col = corRgbaPreview(v.corPreset);
-        if (v.cantos === 'Arredondado') {
-          d.circulo(g, ex, ey, ew, eh, null, col, esp);
-        } else {
-          d.retangulo(g, ex, ey, ew, eh, null, col, esp);
-        }
+        var preencher = v.pintura === 'Preenchimento';
+        d.retangulo(g, ex, ey, ew, eh, preencher ? col : null, preencher ? null : col, esp);
+        d.retangulo(g, bx, by, bw, bh, d.cor(38, 44, 56, 1), d.cor(120, 130, 150, 1), 1);
       }
     },
     {
@@ -98,17 +95,25 @@
       padrao: salvas.limiteMitra === undefined ? 4 : salvas.limiteMitra
     },
     {
+      id: 'pintura',
+      rotulo: 'Pintura da cópia',
+      grupo: 'Pintura',
+      tipo: 'escolha',
+      opcoes: ['Traço', 'Preenchimento'],
+      padrao: salvas.pintura || 'Traço'
+    },
+    {
       id: 'espessuraPt',
       rotulo: 'Espessura contorno (pt)',
-      grupo: 'Traço e cor',
+      grupo: 'Pintura',
       tipo: 'numero',
       presets: [0.5, 1, 1.5, 2],
       padrao: salvas.espessuraPt === undefined ? 1 : salvas.espessuraPt
     },
     {
       id: 'corPreset',
-      rotulo: 'Cor do contorno',
-      grupo: 'Traço e cor',
+      rotulo: 'Cor da cópia',
+      grupo: 'Pintura',
       tipo: 'escolha',
       opcoes: [
         'Magenta corte (0,100,0,0)',
@@ -128,7 +133,7 @@
     {
       id: 'cmykCustom',
       rotulo: 'CMYK custom (C,M,Y,K)',
-      grupo: 'Traço e cor',
+      grupo: 'Pintura',
       tipo: 'texto',
       padrao: salvas.cmykCustom || '0, 100, 100, 0'
     },
@@ -143,7 +148,10 @@
     }
   ], 'Executar', {
     subtitulo: doc.selection.length + ' objeto(s) selecionado(s) · Original na frente, contorno atrás',
-    largura: 455
+    largura: 455,
+    aoMudar: function (controles, v) {
+      controles.espessuraPt.enabled = v.pintura !== 'Preenchimento';
+    }
   });
 
   if (!opcoes) return;
@@ -157,7 +165,7 @@
     return;
   }
   if (!isFinite(limiteMitra) || limiteMitra < 1) limiteMitra = 4;
-  if (!isFinite(espessuraPt) || espessuraPt <= 0) {
+  if (opcoes.pintura !== 'Preenchimento' && (!isFinite(espessuraPt) || espessuraPt <= 0)) {
     IBD.alerta('A espessura do contorno deve ser maior que zero.');
     return;
   }
@@ -169,6 +177,10 @@
   }
 
   var originais = [], modo = String(opcoes.saida);
+  if (modo !== modos[0] && modo !== modos[1] && modo !== modos[2]) {
+    IBD.alerta('Selecione uma saída para o deslocamento.');
+    return;
+  }
   for (var i = 0; i < doc.selection.length; i++) originais.push(doc.selection[i]);
   try {
     IBDContornoDeslocado.aplicar(doc, originais, {
@@ -177,6 +189,7 @@
       espessuraPt: espessuraPt,
       canto: opcoes.cantos === 'Arredondado' ? 0 : (opcoes.cantos === 'Chanfrado' ? 1 : 2),
       cor: criarCorDocumento(doc, cmyk),
+      preencher: opcoes.pintura === 'Preenchimento',
       expandir: modo !== modos[1],
       unificar: modo === modos[2]
     });

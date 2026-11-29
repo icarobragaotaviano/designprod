@@ -24,10 +24,16 @@ var IBDContornoDeslocado = (function () {
     return item;
   }
 
-  function contornar(item, o) {
+  function aplicarPintura(item, o) {
     var quantidade = 0, i;
     if (item.typename === 'PathItem') {
       if (item.guides || item.clipping) return 0;
+      if (o.preencher) {
+        item.filled = true;
+        item.fillColor = o.cor;
+        item.stroked = false;
+        return 1;
+      }
       item.filled = false;
       item.stroked = true;
       item.strokeWidth = o.espessuraPt;
@@ -37,11 +43,18 @@ var IBDContornoDeslocado = (function () {
       if (o.canto === 2) item.strokeMiterLimit = o.limiteMitra;
       return 1;
     }
+    if (item.typename === 'TextFrame' || item.typename === 'TextFrameItem') {
+      var atributos = item.textRange.characterAttributes;
+      atributos.fillColor = o.preencher ? o.cor : new NoColor();
+      atributos.strokeColor = o.preencher ? new NoColor() : o.cor;
+      if (!o.preencher) atributos.strokeWeight = o.espessuraPt;
+      return 1;
+    }
     if (item.typename === 'CompoundPathItem') {
-      for (i = 0; i < item.pathItems.length; i++) quantidade += contornar(item.pathItems[i], o);
+      for (i = 0; i < item.pathItems.length; i++) quantidade += aplicarPintura(item.pathItems[i], o);
     } else if (item.typename === 'GroupItem') {
       var filhos = itensDiretos(item);
-      for (i = 0; i < filhos.length; i++) quantidade += contornar(filhos[i], o);
+      for (i = 0; i < filhos.length; i++) quantidade += aplicarPintura(filhos[i], o);
     }
     return quantidade;
   }
@@ -64,11 +77,18 @@ var IBDContornoDeslocado = (function () {
   }
 
   function criarCopia(doc, par, o, efeito) {
-    var contorno = par.grupo.groupItems.add();
-    contorno.name = o.expandir ? 'Contorno expandido' : 'Contorno editável';
-    par.contorno = contorno;
-    var copia = prepararTexto(par.original.duplicate(contorno, ElementPlacement.PLACEATBEGINNING));
-    if (!o.expandir && !contornar(copia, o)) throw Error('A cópia precisa ter pelo menos um caminho vetorial editável.');
+    var destino = par.grupo;
+    if (o.expandir) {
+      par.contorno = destino.groupItems.add();
+      par.contorno.name = 'Contorno expandido';
+      destino = par.contorno;
+    }
+    var copia = par.original.duplicate(destino, ElementPlacement.PLACEATBEGINNING);
+    if (o.expandir) copia = prepararTexto(copia);
+    else copia.name = 'Deslocamento editável';
+    if ((!o.expandir || o.preencher) && !aplicarPintura(copia, o)) {
+      throw Error('A cópia precisa ter pelo menos um caminho ou texto editável.');
+    }
     selecionar(doc, copia);
     copia.applyEffect(efeito);
     return copia;
@@ -168,7 +188,7 @@ var IBDContornoDeslocado = (function () {
         var contornoUnido = unido.groupItems.add();
         contornoUnido.name = 'Contorno unificado';
         for (i = formas.length-1; i >= 0; i--) {
-          quantidade += contornar(formas[i], o);
+          quantidade += aplicarPintura(formas[i], o);
           formas[i].move(contornoUnido, ElementPlacement.PLACEATBEGINNING);
         }
         if (!quantidade) throw Error('O Pathfinder não gerou um contorno vetorial.');
@@ -177,7 +197,7 @@ var IBDContornoDeslocado = (function () {
         resultado = [unido];
       } else {
         for (i = 0; i < pares.length; i++) {
-          if (o.expandir && !contornar(pares[i].contorno, o)) throw Error('O deslocamento não gerou um contorno vetorial.');
+          if (o.expandir && !aplicarPintura(pares[i].contorno, o)) throw Error('O deslocamento não gerou um contorno vetorial.');
           resultado.push(pares[i].grupo);
         }
       }
@@ -186,7 +206,9 @@ var IBDContornoDeslocado = (function () {
         pares[i].original.move(pares[i].destino, ElementPlacement.PLACEATBEGINNING);
         pares[i].movido = true;
       }
-      doc.selection = resultado;
+      // O painel Aparência exibe os efeitos do alvo selecionado.
+      doc.selection = null;
+      doc.selection = o.expandir ? resultado : copias;
     } catch (e) {
       // A camada e o empilhamento originais são recuperados pelas posições dos grupos.
       var preservarUnido = false;
