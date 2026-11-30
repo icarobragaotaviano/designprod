@@ -80,12 +80,19 @@
             <form id="folha-form" class="folha-parametros">
               <fieldset class="folha-bloco">
                 <legend>Folha de máquina</legend>
-                <label>Formato
+                <label>Prancheta
+                  <select id="folha-dimensoes"><option value="folha">Usar folha de máquina</option><option value="grade">Ajustar à montagem</option></select>
+                </label>
+                <label id="folha-papel-opcao">Formato
                   <select id="folha-formato"><option value="">Personalizado</option></select>
                 </label>
-                <div class="folha-par">
+                <div id="folha-papel-medidas" class="folha-par">
                   <label>Largura (mm) <input name="sw" type="number" min="0.1" step="any" value="328" required></label>
                   <label>Altura (mm) <input name="sh" type="number" min="0.1" step="any" value="478" required></label>
+                </div>
+                <div id="folha-grade-medidas" class="folha-par" hidden>
+                  <label>Colunas <input name="colunas" type="number" min="1" max="600" step="1" value="2" required disabled></label>
+                  <label>Linhas <input name="linhas" type="number" min="1" max="600" step="1" value="3" required disabled></label>
                 </div>
               </fieldset>
 
@@ -148,11 +155,12 @@
                 <h3 id="folha-titulo-saida">Saída no Illustrator</h3>
                 <label>Tipo de saída <select id="folha-saida">
                   <option value="producao">Modelo CMYK com marcas</option>
-                  <option value="vinculada">Arte vinculada em novo CMYK</option>
+                  <option value="vinculada">Vincular arquivo de arte</option>
                   <option value="prova">Prova no documento aberto</option>
                   <option value="selecao">Repetir seleção no documento</option>
                 </select></label>
-                <label class="folha-check" id="folha-sangrada-opcao" hidden><input id="folha-sangrada" type="checkbox" checked> <span>Arte inclui sangria simétrica (PDF, AI ou EPS)</span></label>
+                <label class="folha-check" id="folha-sangrada-opcao" hidden><input id="folha-sangrada" type="checkbox" checked> <span>Arquivo inclui a sangria informada</span></label>
+                <p id="folha-formatos-arte" class="folha-contexto" hidden>PSD, TIFF, JPEG e PNG preenchem a peça proporcionalmente, com recorte central. PDF, AI e EPS entram em escala 1:1.</p>
                 <details id="folha-marcas" class="folha-detalhe">
                   <summary>Marcas e barra de controle</summary>
                   <div class="folha-pilha">
@@ -170,6 +178,7 @@
                     </div>
                   </div>
                 </details>
+                <label id="folha-salvar-opcao" class="folha-check"><input id="folha-salvar" type="checkbox"> <span>Salvar PDF ao criar</span></label>
                 <button id="folha-aplicar" class="folha-acao primaria" type="button" disabled>Criar montagem</button>
                 <p id="folha-status" class="folha-contexto" role="status"></p>
               </section>

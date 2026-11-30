@@ -29,6 +29,23 @@
 
     function novo() { return saida.value === 'producao' || saida.value === 'vinculada'; }
 
+    function porGrade() { return id('dimensoes').value === 'grade'; }
+
+    function mostrarMedidas() {
+      var grade = porGrade();
+      id('papel-opcao').hidden = id('papel-medidas').hidden = grade;
+      id('grade-medidas').hidden = !grade;
+      ['sw', 'sh', 'margem', 'pinca', 'pincaLado'].forEach(function (k) { form.elements[k].disabled = grade; });
+      formato.disabled = grade;
+      form.elements.colunas.disabled = form.elements.linhas.disabled = !grade;
+      var orientacao = form.elements.orientation;
+      Array.prototype.forEach.call(orientacao.options, function (opt) {
+        opt.disabled = grade && (opt.value === 'mixed' || opt.value === 'auto');
+      });
+      if (grade && orientacao.selectedOptions[0].disabled) orientacao.value = 'normal';
+    }
+    mostrarMedidas();
+
     function mostrarDiagnosticos(mensagens) {
       diagnosticos.textContent = '';
       mensagens.forEach(function (mensagem) {
@@ -142,7 +159,7 @@
         id('poses').textContent = r.count;
         id('rendimento').textContent = percentual(s.sw * s.sh);
         id('total').textContent = r.total.toLocaleString('pt-BR');
-        previa.textContent = (origem === 'arquivo' ? 'Plano importado · ' : '') + s.sw + ' × ' + s.sh + ' mm · ' +
+        previa.textContent = (origem === 'arquivo' ? 'Plano importado · ' : '') + s.sw.toLocaleString('pt-BR', { maximumFractionDigits: 3 }) + ' × ' + s.sh.toLocaleString('pt-BR', { maximumFractionDigits: 3 }) + ' mm · ' +
           r.layoutNote + ' · ' + percentual((r.area.w + folga) * (r.area.h + folga)) + ' da área útil · ' +
           plano.faces.length + (plano.faces.length === 1 ? ' face' : ' faces');
         if (r.freeComparison) previa.textContent += ' · 0°: ' + r.freeComparison.normal.count +
@@ -180,15 +197,17 @@
       var usarBarra = novo() && barra.checked;
       var patchH = id('patch-h');
       if (usarBarra && !patchH.checkValidity()) throw Error('Altura do patch inválida.');
+      var grade = porGrade() ? { colunas: Number(form.elements.colunas.value), linhas: Number(form.elements.linhas.value) } : null;
       montagem = producao.calcular(valores, {
         margem: Number(form.elements.margem.value), pinca: Number(form.elements.pinca.value),
         folga: Number(form.elements.folga.value),
         pincaLado: form.elements.pincaLado.value, compartilhado: form.elements.corte.value === 'simples',
         barra: usarBarra, patchH: Number(patchH.value)
-      });
+      }, grade, grade && novo() ? lerOpcoes() : null);
     }
 
     form.addEventListener('input', function (evento) {
+      if (evento.target === id('dimensoes')) mostrarMedidas();
       if (evento.target.name === 'corte') form.elements.folga.disabled = evento.target.value === 'simples';
       if (evento.target === formato) {
         var p = root.Folha.PAPER_PRESETS.find(function (papel) { return papel.id === formato.value; });
@@ -217,9 +236,11 @@
       status.textContent = '';
       id('marcas').hidden = !novo();
       id('sangrada-opcao').hidden = saida.value !== 'vinculada';
+      id('formatos-arte').hidden = saida.value !== 'vinculada';
+      id('salvar-opcao').hidden = !novo();
       id('patches').hidden = !barra.checked;
       try {
-        if (origem === 'manual' && (!montagem || evento.target === saida ||
+        if (origem === 'manual' && (!montagem || porGrade() || evento.target === saida ||
             evento.target === barra || evento.target === id('patch-h'))) calcularManual();
         atualizar();
       } catch (erro) { limpar(erro.message); }
@@ -273,7 +294,7 @@
       var criandoNovo = novo();
       if (criandoNovo) {
         var tec = argumento(producao.codificarTecnicas(montagem, tecnicas, opcoes, saida.value === 'vinculada'));
-        comando = 'ibdGerarFolha(' + geo + ',' + tec + ',' + argumento(opcoes.os) + ')';
+        comando = 'ibdGerarFolha(' + geo + ',' + tec + ',' + argumento(opcoes.os) + ',' + (id('salvar').checked ? 'true' : 'false') + ')';
       }
       ocupado = true;
       aplicar.disabled = true;

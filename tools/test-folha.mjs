@@ -165,6 +165,23 @@ assert.ok(producao.tecnicas(duplo, { ...opcoes, offset: 0 }).avisos.some(a => a.
 assert.equal(producao.tecnicas(duplo, { ...opcoes, patchW: 100 }).escala.length, 0);
 assert.ok(producao.tecnicas(duplo, { ...opcoes, comprimento: 1000 }).faltantes > 0);
 
+for (const orientation of ['normal', 'rotate']) {
+  for (const compartilhado of [false, true]) {
+    const grade = { linhas: 3, colunas: 2 };
+    const m = producao.calcular({ ...valores, sw: 0, sh: 0, orientation }, { ...maquina, compartilhado }, grade, opcoes);
+    assert.equal(m.plano.resultado.count, 6);
+    assert.equal(m.maquina.pinca, 0);
+    const t = producao.tecnicas(m, opcoes);
+    assert.equal(t.faltantes, 0);
+    assert.equal(t.escala.length, 14);
+    assert.equal(t.miras.length, 4);
+    assert.equal(t.os.length, 4);
+    const geo = host.ibdLerGeometriaFolha(producao.codificar(m.plano, false));
+    host.ibdLerTecnicasFolha(producao.codificarTecnicas(m, t, opcoes, true), geo);
+  }
+}
+assert.throws(() => producao.calcular(valores, maquina, { linhas: 0, colunas: 2 }, opcoes), /linhas e colunas/);
+
 const dados = producao.tecnicas(simples, opcoes);
 const geometria = producao.codificar(simples.plano, false);
 const comandos = producao.codificarTecnicas(simples, dados, opcoes, true);
@@ -217,13 +234,20 @@ function novoDocumento(modo, w, h) {
       return {
         set file(arquivo) {
           assert.equal(arquivo, arquivoFonte);
-          assert.equal(pdfPrefs.pageToOpen, 1);
-          assert.equal(pdfPrefs.pDFCropToBox, 'BleedBox');
+          if (arquivo.name.endsWith('.pdf')) {
+            assert.equal(pdfPrefs.pageToOpen, 1);
+            assert.equal(pdfPrefs.pDFCropToBox, 'BleedBox');
+          } else assert.equal(pdfPrefs.pageToOpen, 7);
           this.geometricBounds = [0, 0, larguraVinculo * pt, -56 * pt];
         },
         duplicate() {
           const copia = {
             geometricBounds: this.geometricBounds.slice(),
+            resize(x, y) {
+              assert.equal(x, y);
+              this.escala = x;
+              this.geometricBounds = this.geometricBounds.map(v => v * x / 100);
+            },
             rotate(graus) {
               assert.equal(graus, -90);
               const b = this.geometricBounds;
@@ -274,6 +298,16 @@ larguraVinculo = 95;
 assert.match(host.ibdGerarFolha(geometria, comandos, opcoes.os), /Confira o formato/);
 assert.equal(gerado.fechou, true);
 assert.deepEqual(pdfPrefs, { pDFCropToBox: 'preferência', pageToOpen: 7 });
+for (const ext of ['psd', 'tiff', 'jpg', 'png']) {
+  arquivoFonte = { name: 'foto.' + ext, exists: true };
+  larguraVinculo = 40;
+  host.File.saveDialog = () => null;
+  assert.match(host.ibdGerarFolha(geometria, comandos, opcoes.os, true), /Salvamento cancelado/);
+  assert.equal(gerado.copias.length, 24);
+  assert.ok(gerado.copias.every(c => Math.abs(c.escala - 240) < 0.0001));
+  assert.ok(gerado.layers[1].grupos.every(g => g.clipped && g.paths[0].clipping));
+  assert.ok(!gerado.fechou);
+}
 const contagemAntes = chamadasCriacao;
 arquivoFonte = null;
 assert.equal(host.ibdGerarFolha(geometria, comandos, opcoes.os), 'Cancelado.');

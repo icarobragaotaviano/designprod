@@ -212,7 +212,7 @@ function ibdCorRegistroFolha(doc) {
   throw Error('O documento não oferece uma amostra de Registro nativa.');
 }
 
-function ibdGerarFolha(texto, tecnicas, identificacao) {
+function ibdGerarFolha(texto, tecnicas, identificacao, salvarPDF) {
   var doc, sistema, prefs, caixaPDF, paginaPDF;
   try {
     var plano = ibdLerGeometriaFolha(texto);
@@ -222,12 +222,12 @@ function ibdGerarFolha(texto, tecnicas, identificacao) {
     }
     var arquivo, itens = plano.faces[0];
     if (t.vincular) {
-      var filtro = /windows/i.test($.os) ? 'Arquivos de arte:*.pdf;*.ai;*.eps' : function (f) {
-        return f instanceof Folder || /\.(pdf|ai|eps)$/i.test(f.name);
+      var filtro = /windows/i.test($.os) ? 'Arquivos de arte:*.pdf;*.ai;*.eps;*.psd;*.tif;*.tiff;*.jpg;*.jpeg;*.png' : function (f) {
+        return f instanceof Folder || /\.(pdf|ai|eps|psd|tiff?|jpe?g|png)$/i.test(f.name);
       };
-      arquivo = File.openDialog('Selecione a arte final em PDF, AI ou EPS', filtro, false);
+      arquivo = File.openDialog('Selecione a arte (PDF, AI, EPS, PSD, TIFF, JPEG ou PNG)', filtro, false);
       if (!arquivo) return 'Cancelado.';
-      if (!arquivo.exists || !/\.(pdf|ai|eps)$/i.test(arquivo.name)) throw Error('Selecione um arquivo PDF, AI ou EPS válido.');
+      if (!arquivo.exists || !/\.(pdf|ai|eps|psd|tiff?|jpe?g|png)$/i.test(arquivo.name)) throw Error('Selecione um arquivo PDF, AI, EPS, PSD, TIFF, JPEG ou PNG válido.');
     }
 
     var pt = 72 / 25.4;
@@ -261,10 +261,13 @@ function ibdGerarFolha(texto, tecnicas, identificacao) {
       }
       var tamanho = fonte.geometricBounds;
       var adicional = t.sangrada ? t.sangria : 0;
+      var imagem = /\.(psd|tiff?|jpe?g|png)$/i.test(arquivo.name);
+      var larguraFonte = tamanho[2] - tamanho[0], alturaFonte = tamanho[1] - tamanho[3];
+      if (!(larguraFonte > 0 && alturaFonte > 0)) throw Error('O arquivo vinculado não tem dimensões válidas.');
       var w = (tamanho[2] - tamanho[0]) / pt - 2 * adicional;
       var h = (tamanho[1] - tamanho[3]) / pt - 2 * adicional;
       var tolerancia = 0.05;
-      for (var i = 0; i < itens.length; i++) {
+      for (var i = 0; !imagem && i < itens.length; i++) {
         var p = itens[i], girou = Math.abs(p[4] % 180) === 90;
         if (Math.abs(p[2] - (girou ? h : w)) > tolerancia || Math.abs(p[3] - (girou ? w : h)) > tolerancia) {
           throw Error('A arte posicionada mede ' + (w + 2 * adicional).toFixed(2) + ' × ' +
@@ -274,18 +277,25 @@ function ibdGerarFolha(texto, tecnicas, identificacao) {
       for (var j = 0; j < itens.length; j++) {
         var pose = itens[j];
         var copia = fonte.duplicate(arte, ElementPlacement.PLACEATEND);
+        if (imagem) {
+          var lateral = Math.abs(pose[4] % 180) === 90;
+          var alvoW = ((lateral ? pose[3] : pose[2]) + 2 * adicional) * pt;
+          var alvoH = ((lateral ? pose[2] : pose[3]) + 2 * adicional) * pt;
+          var escala = 100 * Math.max(alvoW / larguraFonte, alvoH / alturaFonte);
+          copia.resize(escala, escala);
+        }
         if (pose[4]) copia.rotate(-pose[4], true, true, true, true, Transformation.CENTER);
         var bounds = copia.geometricBounds;
         copia.translate(x(pose[0] + pose[2] / 2) - (bounds[0] + bounds[2]) / 2,
           y(pose[1] + pose[3] / 2) - (bounds[1] + bounds[3]) / 2);
-        if (t.compartilhado && adicional) {
+        if (imagem || (t.compartilhado && adicional)) {
           var grupo = arte.groupItems.add();
           copia.move(grupo, ElementPlacement.PLACEATEND);
           var corte = ret(grupo, [
-            Math.abs(pose[0] - t.trim[0]) < 0.0001 ? pose[0] - adicional : pose[0],
-            Math.abs(pose[1] - t.trim[1]) < 0.0001 ? pose[1] - adicional : pose[1],
-            Math.abs(pose[0] + pose[2] - t.trim[2]) < 0.0001 ? pose[0] + pose[2] + adicional : pose[0] + pose[2],
-            Math.abs(pose[1] + pose[3] - t.trim[3]) < 0.0001 ? pose[1] + pose[3] + adicional : pose[1] + pose[3]
+            !t.compartilhado || Math.abs(pose[0] - t.trim[0]) < 0.0001 ? pose[0] - adicional : pose[0],
+            !t.compartilhado || Math.abs(pose[1] - t.trim[1]) < 0.0001 ? pose[1] - adicional : pose[1],
+            !t.compartilhado || Math.abs(pose[0] + pose[2] - t.trim[2]) < 0.0001 ? pose[0] + pose[2] + adicional : pose[0] + pose[2],
+            !t.compartilhado || Math.abs(pose[1] + pose[3] - t.trim[3]) < 0.0001 ? pose[1] + pose[3] + adicional : pose[1] + pose[3]
           ]);
           corte.filled = false;
           corte.stroked = false;
@@ -375,6 +385,22 @@ function ibdGerarFolha(texto, tecnicas, identificacao) {
       }
     }
     camada.locked = true;
+    if (salvarPDF === true) {
+      try {
+        var destino = File.saveDialog('Salvar montagem em PDF', '*.pdf');
+        if (!destino) return 'OK A montagem continua aberta. Salvamento cancelado.' + obs;
+        if (!/\.pdf$/i.test(destino.name)) {
+          destino = new File(destino.fsName + '.pdf');
+          if (destino.exists && !confirm('Substituir o PDF existente?')) return 'OK A montagem continua aberta.' + obs;
+        }
+        var pdf = new PDFSaveOptions();
+        pdf.artboardRange = '1';
+        doc.saveAs(destino, pdf);
+        return 'OK PDF salvo em ' + destino.fsName + '.' + obs;
+      } catch (erroSalvar) {
+        return 'OK A montagem continua aberta. Falha ao salvar o PDF: ' + erroSalvar.message;
+      }
+    }
     return 'OK' + obs;
   } catch (erro) {
     if (doc) try { doc.close(SaveOptions.DONOTSAVECHANGES); } catch (_) {}

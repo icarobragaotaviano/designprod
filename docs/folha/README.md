@@ -213,3 +213,9 @@ A arte continua editável dentro do grupo. O trecho da arte recortada fora da pr
 3. O Illustrator envolve a seleção em **Recorte · [nome do objeto]** (ou **Recorte do objeto**, quando sem nome), na mesma posição do painel Camadas, com um retângulo de corte chamado **Limite do objeto** ajustado aos limites visíveis da seleção.
 
 Quando a seleção já é um grupo recortado, a nova máscara usa os limites geométricos da máscara existente para ignorar arte escondida fora do recorte. Guias, máscaras isoladas e trechos em edição de texto são recusados sem alterar o documento.
+
+### Imposição com prancheta ajustada
+
+Em **IBD Ferramentas → Imposição**, escolha **Ajustar à montagem** para informar linhas e colunas. Por exemplo, para seis cartões de 90 × 50 mm, use duas colunas, três linhas e sangria de 3 mm. Em **Calcular montagem**, confira as medidas da prancheta e a posição das marcas na prévia. O modo **Usar folha de máquina** continua disponível para calcular o rendimento em um papel definido.
+
+Em **Tipo de saída**, escolha **Vincular arquivo de arte**. Imagens PSD, TIFF, JPEG e PNG são ampliadas ou reduzidas proporcionalmente até cobrir a área de cada pose. O excedente fica sob uma máscara centralizada. Marque **Arquivo inclui a sangria informada** quando a imagem já incluir essa área. PDF, AI e EPS usam o tamanho físico original. Para produzir o PDF, ative **Salvar PDF ao criar**, clique em **Criar montagem** e escolha o arquivo de arte e o destino do PDF.

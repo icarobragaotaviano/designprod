@@ -50,6 +50,12 @@
               <Width>1200</Width>
             </MaxSize>
           </Geometry>
+          <Icons>
+            <Icon Type="Normal">./icons/ibd-claro.png</Icon>
+            <Icon Type="RollOver">./icons/ibd-claro.png</Icon>
+            <Icon Type="DarkNormal">./icons/ibd-escuro.png</Icon>
+            <Icon Type="DarkRollOver">./icons/ibd-escuro.png</Icon>
+          </Icons>
         </UI>
       </DispatchInfo>
     </Extension>

@@ -11,7 +11,42 @@
     [50, 40, 40, 0], [50, 40, 40, 100]
   ];
 
-  function calcular(valores, maquina) {
+  function ajustarPrancheta(p, grade, marcas, sangria) {
+    var colunas = grade.colunas, linhas = grade.linhas;
+    if (!Number.isInteger(colunas) || !Number.isInteger(linhas) || colunas < 1 || linhas < 1 || colunas * linhas > 600) {
+      throw Error('Informe linhas e colunas inteiras, com até 600 poses por montagem.');
+    }
+    var girar = p.orientation === 'rotate';
+    p.orientation = girar ? 'rotate' : 'normal';
+    var w = girar ? p.ph : p.pw, h = girar ? p.pw : p.ph;
+    var blocoW = colunas * (w + 2 * p.bleed) + (colunas - 1) * p.gapX;
+    var blocoH = linhas * (h + 2 * p.bleed) + (linhas - 1) * p.gapY;
+    var borda = sangria;
+    if (marcas) {
+      var fio = marcas.stroke / (2 * PT) + 0.001;
+      borda = Math.max(marcas.offset, sangria + fio) + marcas.comprimento + fio;
+    }
+    // O bloco já inclui a sangria externa quando o corte é duplo.
+    var margem = borda - p.bleed;
+    p.left = p.right = p.tail = p.grip = margem;
+    if (marcas) {
+      var faixaW = Math.max(marcas.barra ? 14 * marcas.patchW + 3 : 0,
+        marcas.os ? Math.max(30, marcas.os.length * 1.8) + 3 : 0);
+      if (marcas.registro) faixaW += 18;
+      p.left = p.right = Math.max(margem, (faixaW - blocoW) / 2);
+      if (marcas.barra) p.tail += marcas.patchH + 2;
+      if (marcas.os) p.grip += 6;
+      if (marcas.registro) {
+        p.tail += 9;
+        p.grip += 9;
+      }
+    }
+    p.sw = blocoW + p.left + p.right;
+    p.sh = blocoH + p.tail + p.grip;
+    if (p.sw > 5000 || p.sh > 5000) throw Error('A montagem excede 5.000 mm. Reduza o número de poses.');
+  }
+
+  function calcular(valores, maquina, grade, marcas) {
     var sangria = valores.bleed;
     var sobra = maquina.compartilhado ? sangria : 0;
     var margens = { top: maquina.margem, bottom: maquina.margem, left: maquina.margem, right: maquina.margem };
@@ -27,11 +62,12 @@
       tail: margens.top + sobra, grip: margens.bottom + sobra, bar: 0,
       gapX: folga, gapY: folga, allowMixed: !maquina.compartilhado
     });
+    if (grade) ajustarPrancheta(parametros, grade, marcas, sangria);
     if (maquina.compartilhado && parametros.orientation === 'mixed') {
       throw Error('Para corte simples, escolha uma grade uniforme em 0° ou 90°.');
     }
     var plano = root.FolhaOperacoes.executar({ versaoContrato: 1, operacao: 'montar-pecas', parametros: parametros });
-    return { plano: plano, maquina: { pincaLado: maquina.pincaLado, pinca: maquina.pinca },
+    return { plano: plano, maquina: { pincaLado: grade ? 'bottom' : maquina.pincaLado, pinca: grade ? 0 : maquina.pinca },
       sangria: sangria, compartilhado: maquina.compartilhado };
   }
 
