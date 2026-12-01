@@ -60,6 +60,17 @@
       if (a[3] < sh) partes.push(`<rect x="0" y="${a[3]}" width="${sw}" height="${sh - a[3]}" fill="#f2c674" opacity="0.65" />`);
     }
 
+    // Paleta determinística para distinguir múltiplos SKUs em Gang / Repetição
+    const paletaSku = [
+      ['#d5e4b0', '#4a5c3f'],
+      ['#fde7bd', '#8c5e08'],
+      ['#d6e6f5', '#275d8f'],
+      ['#ebd9f2', '#6a3d7d'],
+      ['#f7d8cc', '#9c4527']
+    ];
+    const skusUnicos = Array.from(new Set((face.posicoes || []).map(p => p.sku).filter(Boolean)));
+    const usarPaletaSku = skusUnicos.length > 1;
+
     // Posições da face principal
     for (const pos of face.posicoes || []) {
       const c = pos.caixaCorte;
@@ -67,15 +78,19 @@
       const ehBranco = pos.tipoConteudo === 'branco_intencional';
       const ehReservado = pos.tipoConteudo === 'reservado';
       const ehVerso = pos.ladoLogico === 'verso';
-      const fill = ehBranco ? '#ffffff' : (ehReservado ? '#f8e1e4' : (ehVerso ? '#cfe2f3' : '#d5e4b0'));
-      const stroke = ehReservado ? '#c43e4f' : (ehVerso ? '#2c6aa0' : '#4a5c3f');
+      const idxSku = usarPaletaSku && pos.sku ? skusUnicos.indexOf(pos.sku) : -1;
+      const corSku = idxSku >= 0 ? paletaSku[idxSku % paletaSku.length] : null;
+      const fill = ehBranco ? '#ffffff' : (ehReservado ? '#f8e1e4' : (corSku ? corSku[0] : (ehVerso ? '#cfe2f3' : '#d5e4b0')));
+      const stroke = ehReservado ? '#c43e4f' : (corSku ? corSku[1] : (ehVerso ? '#2c6aa0' : '#4a5c3f'));
       partes.push(`<rect x="${m.x}" y="${m.y}" width="${m.w}" height="${m.h}" fill="#e8ecd8" opacity="0.55" />`);
       partes.push(`<rect x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" fill="${fill}" stroke="${stroke}" stroke-width="0.45"${ehBranco ? ' stroke-dasharray="2 1.5"' : ''} />`);
       const rotulo = ehBranco
         ? 'BRANCO'
-        : (ehReservado ? 'RESERV.' : (pos.sku && pos.sku !== 'A'
+        : (ehReservado ? 'RESERV.' : (usarPaletaSku && pos.sku
           ? `${pos.sku}`
-          : (pos.folio != null ? `p${pos.folio}` : `${ehVerso ? 'B' : 'A'}·p${pos.paginaFonte || pos.indiceLeitura || 1}`)));
+          : (pos.sku && pos.sku !== 'A'
+            ? `${pos.sku}`
+            : (pos.folio != null ? `p${pos.folio}` : `${ehVerso ? 'B' : 'A'}·p${pos.paginaFonte || pos.indiceLeitura || 1}`))));
       const angTotal = (pos.angulo || 0) + (pos.compensacao?.bottlingDeg || 0);
       partes.push(svgSetaCabeca(c.x + c.w / 2, c.y + c.h / 2, Math.min(c.w, c.h) * 0.34, angTotal, stroke, rotulo));
     }
@@ -266,6 +281,28 @@
         `Última folha: <code>${esc((csDados.ultimaFolha?.frente || []).map(p => p.registroTexto || 'BR').join(' · '))}</code></p></section>`
       : '';
 
+    const gang = planoV2.gang || null;
+    const blocoGangHtml = gang
+      ? `<section class="bloco"><h2>Gang automático guilhotinável (R11 · T10)</h2>` +
+        `<p>SKUs: <strong>${gang.totalSkus}</strong> · Formas: <strong>${gang.totalFormas}</strong> · Folhas: <strong>${gang.totalFolhas}</strong> · ` +
+        `Custo total: <strong>R$ ${num(gang.custoTotal, 2)}</strong> (separado: R$ ${num(gang.custoSeparadoBaseline, 2)} · economia: <strong>R$ ${num(gang.economiaVsSeparado, 2)}</strong>) · ` +
+        `Guilhotinável: <strong>${gang.guilhotinavel ? 'Sim' : 'Não'}</strong></p>` +
+        `<p>${esc(gang.decisao || '')}</p>` +
+        `<table><thead><tr><th>SKU</th><th>Forma</th><th>Poses</th><th>Tiragem pedida</th><th>Produzido</th><th>Sobra (un.)</th><th>Sobra (%)</th></tr></thead>` +
+        `<tbody>${(gang.skus || []).map(s =>
+          `<tr><td><strong>${esc(s.skuId)}</strong></td><td>${esc(s.formaId)}</td><td>${s.poses}</td><td>${s.tiragemPedida}</td><td>${s.tiragemProduzida}</td><td>${s.sobraUnidades}</td><td>${num(s.sobraPct, 2)}%</td></tr>`
+        ).join('')}</tbody></table></section>`
+      : '';
+
+    const conectoresGerados = opcoes.conectoresGerados || null;
+    const blocoConectoresHtml = Array.isArray(conectoresGerados) && conectoresGerados.length
+      ? `<section class="bloco"><h2>Conectores industriais (R13 · R14)</h2>` +
+        `<table><thead><tr><th>Conector</th><th>Arquivo</th><th>Status de homologação</th></tr></thead>` +
+        `<tbody>${conectoresGerados.map(c =>
+          `<tr><td>${esc(c.tipo)}</td><td><code>${esc(c.arquivo)}</code></td><td>${esc(c.status)}</td></tr>`
+        ).join('')}</tbody></table></section>`
+      : '';
+
     const blocoVerifHtml = verificacaoPdf
       ? `<section class="bloco"><h2>Verificação do PDF exportado</h2>` +
         `<p>Bloqueia produção: <strong>${verificacaoPdf.bloqueiaProducao ? 'SIM' : 'NÃO'}</strong> · ` +
@@ -320,14 +357,16 @@
   <div class="kpi"><dt>Papel / Folha</dt><dd>${num(planoV2.papel.largura)} × ${num(planoV2.papel.altura)} mm</dd></div>
   <div class="kpi"><dt>Estilo de trabalho</dt><dd>${esc(estiloMeta.nome)}</dd></div>
   <div class="kpi"><dt>Pinça / Borda</dt><dd>${num(planoV2.maquina.pinca)} mm (${esc(planoV2.maquina.pincaLado)})</dd></div>
-  <div class="kpi"><dt>Tiragem / Folhas</dt><dd>${planoV2.trabalho.tiragem} un. · ${planoV2.resultadoMotor?.total ?? formas.length} ${planoV2.resultadoMotor?.total ? 'folhas' : 'forma(s)'}</dd></div>
+  <div class="kpi"><dt>Tiragem / Folhas</dt><dd>${planoV2.trabalho.tiragem} un. · ${planoV2.resultadoMotor?.total ?? gang?.totalFolhas ?? formas.length} ${(planoV2.resultadoMotor?.total || gang?.totalFolhas) ? 'folhas' : 'forma(s)'}</dd></div>
 </dl>
 
 ${blocosFormasHtml}
 ${blocoEditorialHtml}
 ${blocoRepeticaoHtml}
+${blocoGangHtml}
 ${blocoVersoesHtml}
 ${blocoCutStackHtml}
+${blocoConectoresHtml}
 
 <section class="bloco">
   <h2>Mapa de posições (${linhasPosicoes.length})</h2>
@@ -378,6 +417,8 @@ ${blocoVerifHtml}
         planosCorte,
         editorial: ed ? { padraoDobra: ed.padraoDobra?.id, lombadaMm: ed.lombada?.valorMm, mapaAlceamento: ed.mapaAlceamento } : null,
         repeticao: rep ? { contagemPorSku: rep.contagemPorSku, bloqueadas: rep.bloqueadas?.length || 0 } : null,
+        gang: gang ? { totalFormas: gang.totalFormas, totalFolhas: gang.totalFolhas, custoTotal: gang.custoTotal, economiaVsSeparado: gang.economiaVsSeparado } : null,
+        conectoresGerados: conectoresGerados || [],
         matrizChapas: matriz,
         corteEmpilhamento: csDados ? { totalRegistros: csDados.totalRegistros, totalFolhas: csDados.totalFolhas } : null,
         verificacaoPdf

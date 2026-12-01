@@ -76,8 +76,8 @@
           <p id="status-imposicao" class="status-atalho" role="status" hidden></p>
           <div class="folha-cab-os">
             <div>
-              <h2 id="folha-titulo"><span id="icone-folha"></span> Folha · Imposição F2</h2>
-              <p class="folha-descricao">Peças avulsas, cadernos editoriais com dobra/creep/bottling e repetição de rótulos.</p>
+              <h2 id="folha-titulo"><span id="icone-folha"></span> Folha · Imposição F3</h2>
+              <p class="folha-descricao">Peças avulsas, cadernos editoriais, repetição de rótulos, gang automático e conectores JDF/PPF.</p>
             </div>
             <span id="folha-estado-badge" class="folha-estado-badge">Rascunho · rev. 0</span>
           </div>
@@ -85,6 +85,7 @@
             <button type="button" id="folha-modo-avulsas" class="folha-btn-mini" role="tab" aria-pressed="true">Peças avulsas</button>
             <button type="button" id="folha-modo-editorial" class="folha-btn-mini" role="tab" aria-pressed="false">Editorial / Cadernos</button>
             <button type="button" id="folha-modo-repeticao" class="folha-btn-mini" role="tab" aria-pressed="false">Repetição / Rótulos</button>
+            <button type="button" id="folha-modo-gang" class="folha-btn-mini" role="tab" aria-pressed="false">Gang automático</button>
           </div>
           <div class="folha-layout">
             <form id="folha-form" class="folha-parametros">
@@ -277,6 +278,20 @@
                 <label class="folha-check" style="margin-top:8px"><input id="folha-rep-rot-alt" type="checkbox"> <span>Rotação alternada 0° / 180°</span></label>
               </fieldset>
 
+              <fieldset id="folha-bloco-gang" class="folha-bloco" hidden>
+                <legend>3D · Gang automático multi-SKU guilhotinável (R11)</legend>
+                <div class="folha-trio">
+                  <label>Custo folha <input id="folha-gang-custo-folha" type="number" min="0" step="0.1" value="1.2"></label>
+                  <label>Custo acerto <input id="folha-gang-custo-acerto" type="number" min="0" step="1" value="80"></label>
+                  <label>Sobra máx. (%) <input id="folha-gang-sobra-max" type="number" min="0" max="100" step="1" value="25"></label>
+                </div>
+                <label style="margin-top:8px">Lista de SKUs (1 por linha: <code>ID; L; A; Tiragem; Sangria</code>)
+                  <textarea id="folha-gang-skus" class="folha-textarea" rows="4">SKU-A; 90; 50; 1000; 3
+SKU-B; 90; 50; 3000; 3
+SKU-C; 90; 50; 6000; 3</textarea>
+                </label>
+              </fieldset>
+
               <details class="folha-detalhe">
                 <summary>Refile, pinça e fibra</summary>
                 <div class="folha-pilha">
@@ -296,8 +311,8 @@
               <div class="folha-acoes">
                 <button class="folha-acao primaria" type="submit">Calcular montagem</button>
                 <div class="folha-importar">
-                  <input id="folha-arquivo" type="file" accept=".json,application/json">
-                  <label class="folha-acao" for="folha-arquivo">Importar JSON (v1/v2)</label>
+                  <input id="folha-arquivo" type="file" accept=".json,.jdf,.xml,application/json,application/xml,text/xml">
+                  <label class="folha-acao" for="folha-arquivo">Importar JSON / JDF</label>
                 </div>
               </div>
             </form>
@@ -400,6 +415,10 @@
                   <button id="folha-aprovar" class="folha-acao" type="button" disabled>Aprovar revisão</button>
                   <button id="folha-exportar-json" class="folha-acao" type="button" disabled>Exportar plano v2</button>
                 </div>
+                <div class="folha-acoes-secundarias">
+                  <button id="folha-exportar-jdf" class="folha-acao" type="button" disabled>Exportar JDF (RIP)</button>
+                  <button id="folha-exportar-ppf" class="folha-acao" type="button" disabled>Exportar PPF (Guilhot.)</button>
+                </div>
                 <button id="folha-baixar-boneco" class="folha-acao" type="button" hidden>Baixar boneco numerado (HTML)</button>
                 <button id="folha-baixar-relatorio" class="folha-acao" type="button" disabled>Baixar relatório HTML</button>
                 <button id="folha-aplicar" class="folha-acao primaria" type="button" disabled>Gerar no Illustrator</button>
@@ -424,6 +443,8 @@
     <script src="bundle/folha/relatorio.js"></script>
     <script src="bundle/folha/biblioteca.js"></script>
     <script src="bundle/folha/editorial.js"></script>
+    <script src="bundle/folha/gang.js"></script>
+    <script src="bundle/folha/conectores.js"></script>
     <script src="js/folha-producao.js"></script>
     <script src="js/folha.js"></script>
     <script src="main.js"></script>
