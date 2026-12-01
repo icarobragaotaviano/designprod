@@ -1,4 +1,4 @@
-/* Campos, medidas e tipografia compartilhados por calendários e cadernos. */
+/** Campos, medidas e tipografia compartilhados por calendários e cadernos. */
 var IBDEditorial = (function (p) {
   var pt=p.pt, metricas={};
   var bordas=['Sem reserva','Superior','Inferior','Esquerda','Direita'];

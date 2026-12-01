@@ -333,7 +333,20 @@ export async function emitirPacoteF4(planoV2, pastaSaida, opcoes = {}) {
     arquivos.push({ papel: 'mosaico_midia', caminho: arqMos, checksum: sha256Buffer(mosBuf), tamanhoBytes: mosBuf.length });
   }
 
-  // 3. Regravar relatório HTML com todos os blocos F4
+  // 3. Submissão JMF opcional ao conector de fluxo (R19) antes do relatório para constar na tabela
+  let submissaoFluxo = null;
+  const itemJdf = arquivos.find(a => a.papel === 'jdf_imposicao');
+  if (opcoes.conectorFluxo && itemJdf) {
+    submissaoFluxo = await submeterTrabalhoFluxo(opcoes.conectorFluxo, {
+      os: planoV2.trabalho.os,
+      caminhoJdf: itemJdf.caminho,
+      prioridade: opcoes.prioridadeFluxo ?? 50,
+      agora: opcoes.agora
+    });
+    conectoresGerados.push({ tipo: 'JMF Fluxo (R19)', arquivo: path.basename(submissaoFluxo.arquivoSubmitJmf), status: submissaoFluxo.homologacaoFluxo });
+  }
+
+  // 4. Regravar relatório HTML com todos os blocos F4 e conectores completos
   const relF4 = relatorioMod.gerarRelatorioImposicao(planoV2, {
     verificacaoPdf: f3.verificacaoPdf,
     conectoresGerados,
@@ -347,19 +360,6 @@ export async function emitirPacoteF4(planoV2, pastaSaida, opcoes = {}) {
   await gravarAtomico(arqRel, relBuf);
   const idxRel = arquivos.findIndex(a => a.papel === 'relatorio_html');
   if (idxRel >= 0) arquivos[idxRel] = { papel: 'relatorio_html', caminho: arqRel, checksum: sha256Buffer(relBuf), tamanhoBytes: relBuf.length };
-
-  // 4. Submissão JMF opcional ao conector de fluxo (R19)
-  let submissaoFluxo = null;
-  const itemJdf = arquivos.find(a => a.papel === 'jdf_imposicao');
-  if (opcoes.conectorFluxo && itemJdf) {
-    submissaoFluxo = await submeterTrabalhoFluxo(opcoes.conectorFluxo, {
-      os: planoV2.trabalho.os,
-      caminhoJdf: itemJdf.caminho,
-      prioridade: opcoes.prioridadeFluxo ?? 50,
-      agora: opcoes.agora
-    });
-    conectoresGerados.push({ tipo: 'JMF Fluxo (R19)', arquivo: path.basename(submissaoFluxo.arquivoSubmitJmf), status: submissaoFluxo.homologacaoFluxo });
-  }
 
   const manifesto = {
     ...f3.manifesto,

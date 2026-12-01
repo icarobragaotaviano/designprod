@@ -1,4 +1,4 @@
-/* Datas gregorianas e notas mensais editáveis do calendário. */
+/** Datas gregorianas e notas mensais editáveis do calendário. */
 var IBDCalendarioDatas = (function (p) {
   function numero(n) { return ('0'+n).slice(-2); }
 

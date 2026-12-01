@@ -497,7 +497,7 @@ async function buildCorelDrawToolbar() {
       '   - IBD_InstalarBarraFerramentas.bas',
       '3. Execute a macro GlobalMacros.IBD_BarraFerramentas.InstalarBarraIBD (F5).',
       '4. A barra "IBD Ferramentas" aparecera no topo do CorelDRAW com o botao "Painel IBD" + todos os iconezinhos!'
-    ].join('\r\n') + '\r\n',
+    ].join('\n') + '\n',
     'utf8'
   );
 

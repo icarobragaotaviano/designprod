@@ -1,4 +1,4 @@
-/* Máscara vetorial no formato da prancheta ativa. */
+/** Máscara vetorial no formato da prancheta ativa. */
 var IBDMascaraPrancheta = (function (p) {
   function aplicar(doc) {
     var anterior = doc.selection, camadaAnterior = doc.activeLayer, camada = null, mascara = null;

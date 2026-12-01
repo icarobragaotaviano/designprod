@@ -8,12 +8,12 @@
 
 | Módulo | Responsabilidade |
 | --- | --- |
-| [`core/producao/folha/editorial.js`](file:///home/antigravity/icarobragaotaviano/designprod/core/producao/folha/editorial.js) | Biblioteca/editor de padrões de dobra, cadernos, shingling/creep H+V, bottling com pivô, produtos mistos + Wire-o, Come and Go, corte e empilhamento (Cut & Stack), repetição/rótulos, versões/matriz de chapas e boneco numerado imprimível. |
-| [`core/producao/folha/biblioteca.js`](file:///home/antigravity/icarobragaotaviano/designprod/core/producao/folha/biblioteca.js) | Biblioteca versionada (semver) de papéis, mídias, dispositivos, dobras, templates, marcas, padrões de repetição e hot folders, com snapshot imutável por OS liberada e rastreio de OS impactadas. |
-| [`core/producao/folha/contrato-v2.js`](file:///home/antigravity/icarobragaotaviano/designprod/core/producao/folha/contrato-v2.js) | Codificação dos registros F2 (`C` bottling/creep, `D` testemunhas de dobra, `K` escada de alceamento, `G` zonas de segurança Wire-o) em `codificarParaIllustratorV2`. |
-| [`core/producao/folha/relatorio.js`](file:///home/antigravity/icarobragaotaviano/designprod/core/producao/folha/relatorio.js) | Renderização SVG de linhas/testemunhas de dobra, escada de alceamento, zonas de furação e ângulo com bottling; seções HTML para editorial, repetição, matriz de chapas e Cut & Stack. |
-| [`plugins/adobe-cep/host/runner.jsx`](file:///home/antigravity/icarobragaotaviano/designprod/plugins/adobe-cep/host/runner.jsx) | Ponte ExtendScript ES3 com suporte aos registros `C`/`D`/`K`/`G`: rotação de bottling ao redor do pivô, testemunhas de dobra tracejadas e escada de alceamento em Registro nativo, e zonas de segurança na camada não imprimível `Imposição · Guias`. |
-| [`plugins/adobe-cep/index.html`](file:///home/antigravity/icarobragaotaviano/designprod/plugins/adobe-cep/index.html) / [`js/folha.js`](file:///home/antigravity/icarobragaotaviano/designprod/plugins/adobe-cep/js/folha.js) | Alternância entre **Peças avulsas**, **Editorial / Cadernos** e **Repetição / Rótulos**, seletor multi-forma (`F01`, `F02`, ...), prévia SVG em tempo real com dobras/alceamento/furação e download de **Boneco numerado (HTML)**. |
+| [`core/producao/folha/editorial.js`](../../core/producao/folha/editorial.js) | Biblioteca/editor de padrões de dobra, cadernos, shingling/creep H+V, bottling com pivô, produtos mistos + Wire-o, Come and Go, corte e empilhamento (Cut & Stack), repetição/rótulos, versões/matriz de chapas e boneco numerado imprimível. |
+| [`core/producao/folha/biblioteca.js`](../../core/producao/folha/biblioteca.js) | Biblioteca versionada (semver) de papéis, mídias, dispositivos, dobras, templates, marcas, padrões de repetição e hot folders, com snapshot imutável por OS liberada e rastreio de OS impactadas. |
+| [`core/producao/folha/contrato-v2.js`](../../core/producao/folha/contrato-v2.js) | Codificação dos registros F2 (`C` bottling/creep, `D` testemunhas de dobra, `K` escada de alceamento, `G` zonas de segurança Wire-o) em `codificarParaIllustratorV2`. |
+| [`core/producao/folha/relatorio.js`](../../core/producao/folha/relatorio.js) | Renderização SVG de linhas/testemunhas de dobra, escada de alceamento, zonas de furação e ângulo com bottling; seções HTML para editorial, repetição, matriz de chapas e Cut & Stack. |
+| [`plugins/adobe-cep/host/runner.jsx`](../../plugins/adobe-cep/host/runner.jsx) | Ponte ExtendScript ES3 com suporte aos registros `C`/`D`/`K`/`G`: rotação de bottling ao redor do pivô, testemunhas de dobra tracejadas e escada de alceamento em Registro nativo, e zonas de segurança na camada não imprimível `Imposição · Guias`. |
+| [`plugins/adobe-cep/index.html`](../../plugins/adobe-cep/index.html) / [`js/folha.js`](../../plugins/adobe-cep/js/folha.js) | Alternância entre **Peças avulsas**, **Editorial / Cadernos** e **Repetição / Rótulos**, seletor multi-forma (`F01`, `F02`, ...), prévia SVG em tempo real com dobras/alceamento/furação e download de **Boneco numerado (HTML)**. |
 
 ---
 
@@ -54,7 +54,7 @@ Execute com:
 npm run test:imposicao-f2
 ```
 
-| Trabalho / Requisito | Cobertura automatizada em [`tools/test-imposicao-f2.mjs`](file:///home/antigravity/icarobragaotaviano/designprod/tools/test-imposicao-f2.mjs) |
+| Trabalho / Requisito | Cobertura automatizada em [`tools/test-imposicao-f2.mjs`](../../tools/test-imposicao-f2.mjs) |
 | --- | --- |
 | **T07 · Livro e compensações** | Livreto 8p (`8/1, 2/7, 6/3, 4/5`), 6p com 2 brancos, caderno 16p `F16-1` com shingling H+V (deslocar e escalar), bottling com pivô e raio invariante das cruzes, RTL, escada de alceamento progressiva, marcas de dobra e boneco numerado HTML. |
 | **T08 · Produtos mistos e Wire-o 14 mm** | Capa 300g com lombada calculada do miolo + miolo 115g + encarte; zona Wire-o `11+3=14 mm` espelhada no verso com aprovação fora da zona e bloqueio `CONFLITO_ZONA_FURACAO` ao invadir. |

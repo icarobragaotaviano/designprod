@@ -1,4 +1,4 @@
-/* Tipografia e datas editáveis usadas nos calendários editoriais e estruturais. */
+/** Tipografia e datas editáveis usadas nos calendários editoriais e estruturais. */
 var IBDCalendarioLayout = (function(p,e,datas) {
   var pt=p.pt;
   var tipos=['Cor do número','Círculo preenchido','Contorno circular','Tarja','Sublinhado'];

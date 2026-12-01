@@ -1,4 +1,4 @@
-/* Desloca cópias em grupos de preparação antes de mover a arte original. */
+/** Desloca cópias em grupos de preparação antes de mover a arte original. */
 var IBDContornoDeslocado = (function () {
   var pt = 72 / 25.4;
 

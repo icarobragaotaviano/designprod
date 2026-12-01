@@ -9,11 +9,11 @@ jobs:
   validar:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Validar estrutura e testar guias, sangria e auto layout
         run: npm test
@@ -24,4 +24,4 @@ jobs:
       - name: Conferir se o catálogo está sincronizado
         run: |
           npm run catalog
-          git diff --exit-code catalog.json plugins/photoshop-uxp/src/catalog.json
+          git diff --exit-code catalog.json plugins/photoshop-uxp/src/catalog.json plugins/indesign-uxp/src/catalog.json plugins/adobe-cep/catalog.json plugins/adobe-cep/catalog.js

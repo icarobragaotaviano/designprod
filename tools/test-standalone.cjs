@@ -97,6 +97,10 @@ function executar(texto, appId) {
     Direction: { VERTICAL: 'V', HORIZONTAL: 'H' },
     SaveOptions: { DONOTSAVECHANGES: 'no' },
     SelectionType: { REPLACE: 'replace' },
+    CoordinateSystem: {
+      DOCUMENTCOORDINATESYSTEM: 'DOCUMENTCOORDINATESYSTEM',
+      ARTBOARDCOORDINATESYSTEM: 'ARTBOARDCOORDINATESYSTEM'
+    },
     Folder: function () { this.fsName = '/tmp'; },
     File: function () { this.fsName = '/tmp/x'; this.exists = false; },
     Window: function (tipo, titulo) { janelas++; return new Janela(tipo, titulo); },
@@ -110,7 +114,7 @@ function executar(texto, appId) {
 
   const ctx = vm.createContext(sandbox);
   vm.runInContext(texto.replace(/^[ \t]*#target[^\n]*$/gm, ''), ctx);
-  return { alertas, janelas, IBD: sandbox.IBD };
+  return { alertas, janelas, IBD: sandbox.IBD, IBDPP: sandbox.IBDPP };
 }
 
 /* ------------------------------------------------------------------ */
@@ -195,10 +199,14 @@ function executar(texto, appId) {
           assert.ok(!/is not defined|undefined is not|Cannot read/i.test(mensagem),
             'erro de referência ao rodar: ' + mensagem);
         }
-        if (resolvido.embutidos.length) {
-          assert.ok(saida.IBD, 'a biblioteca não foi montada');
+        if (resolvido.embutidos.some((e) => e.endsWith('ibd-core.jsx'))) {
+          assert.ok(saida.IBD, 'a biblioteca IBD não foi montada');
           assert.equal(typeof saida.IBD.slug, 'function');
           assert.equal(saida.IBD.VERSAO, '0.1.0');
+        }
+        if (resolvido.embutidos.some((e) => e.endsWith('ibd-preimpressao.jsx'))) {
+          assert.ok(saida.IBDPP, 'a biblioteca IBDPP não foi montada');
+          assert.equal(typeof saida.IBDPP.executar, 'function');
         }
       });
     } else if (ext === '.js') {

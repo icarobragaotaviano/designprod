@@ -191,11 +191,17 @@
             const y = arred(yInicio + r * ph);
             const ang = (linhasNoCilindro > 1 && r === 0) ? 180 : 0;
             const caixaCorte = { x, y, w: pw, h: ph };
+            const bEsq = c === 1 ? 0 : bleed;
+            const bDir = c === 0 ? 0 : bleed;
+            const mx0 = arred(Math.max(0, x - bEsq));
+            const my0 = arred(Math.max(0, y - bleed));
+            const mx1 = arred(Math.min(sw, x + pw + bDir));
+            const my1 = arred(Math.min(sh, y + ph + bleed));
             const mascara = {
-              x: arred(x - (c === 1 ? 0 : bleed)),
-              y: arred(y - bleed),
-              w: arred(pw + bleed),
-              h: arred(ph + 2 * bleed)
+              x: mx0,
+              y: my0,
+              w: arred(Math.max(0.01, mx1 - mx0)),
+              h: arred(Math.max(0.01, my1 - my0))
             };
 
             const idF = `${formaId}-frente-r${f}_${r}_${c}`;
@@ -215,7 +221,12 @@
               caixaUtil: 'TrimBox',
               tipoConteudo: 'conteudo',
               caixaCorte,
-              sangriaEfetiva: { top: bleed, right: c === 0 ? 0 : bleed, bottom: bleed, left: c === 1 ? 0 : bleed },
+              sangriaEfetiva: {
+                top: arred(Math.max(0, y - my0)),
+                right: arred(Math.max(0, mx1 - (x + pw))),
+                bottom: arred(Math.max(0, my1 - (y + ph))),
+                left: arred(Math.max(0, x - mx0))
+              },
               mascara,
               angulo: ang,
               matrizAfim: v2.matrizAfimPosicao(caixaCorte, ang),

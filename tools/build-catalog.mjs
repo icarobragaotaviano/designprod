@@ -29,5 +29,6 @@ const textoCatalogo = JSON.stringify(catalogo, null, 2) + '\n';
 await writeFile(path.join(RAIZ, 'plugins', 'photoshop-uxp', 'src', 'catalog.json'), textoCatalogo, 'utf8');
 await writeFile(path.join(RAIZ, 'plugins', 'indesign-uxp', 'src', 'catalog.json'), textoCatalogo, 'utf8');
 await writeFile(path.join(RAIZ, 'plugins', 'adobe-cep', 'catalog.json'), textoCatalogo, 'utf8');
+await writeFile(path.join(RAIZ, 'plugins', 'adobe-cep', 'catalog.js'), `window.IBDCatalogo = ${JSON.stringify(catalogo)};\n`, 'utf8');
 
 console.log(`catalog.json atualizado: ${catalogo.ferramentas.length} ferramentas.`);

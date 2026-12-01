@@ -1,4 +1,4 @@
-/* Funções compartilhadas pelos módulos de pré-impressão do Illustrator. */
+/** Funções compartilhadas pelos módulos de pré-impressão do Illustrator. */
 var IBDPP = (function () {
   var pt = 72 / 25.4;
   var meses = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];

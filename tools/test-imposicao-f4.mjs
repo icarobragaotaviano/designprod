@@ -322,11 +322,12 @@ await testar('R19 + Emissão F4: emitirPacoteF4 publica PS, canais, mosaico, JMF
     assert.equal(marcador.fase, 'F4');
     assert.equal(marcador.queueEntryId, res.submissaoFluxo.queueEntryId);
 
-    // Relatório HTML contém os novos blocos F4 (Rotativa, Mosaico e Canais)
+    // Relatório HTML contém os novos blocos F4 (Rotativa, Mosaico, Canais e Conector JMF Fluxo)
     const htmlRel = readFileSync(path.join(dirPacote, '2026-002400_rev1_relatorio.html'), 'utf8');
     assert.ok(htmlRel.includes('Rotativa multibobina e crescimento de banda'));
     assert.ok(htmlRel.includes('Mosaico / Tiling de mídia'));
     assert.ok(htmlRel.includes('Mapeamento de canais e separações'));
+    assert.ok(htmlRel.includes('JMF Fluxo (R19)'));
 
     // Mensagem QueryQueueStatus válida
     const qryXml = criarMensagemJmfQueryQueueStatus({ queueEntryId: res.submissaoFluxo.queueEntryId });
@@ -588,6 +589,33 @@ await testar('Painel CEP F4 alterna para Rotativa/Bobinas, exporta PostScript (.
   arqInput.dispatch('change');
   assert.ok(obter('folha-status').textContent.includes('2026-004222'));
   assert.ok(obter('folha-status').textContent.includes('pjtf'));
+
+  // 6. Garantir clamp de máscara na borda da folha ao importar .tpl com x=0, y=0 e sangria
+  const bordaRes = legado.importarTemplatePrepsTpl('%SSiSheetSize: 328 478 mm\n%SSiPage F 1 0 0 90 50 0 3 mm\n');
+  const posBorda = bordaRes.plano.formas[0].faces[0].posicoes[0];
+  assert.ok(posBorda.mascara.x >= 0 && posBorda.mascara.y >= 0);
+  assert.ok(posBorda.mascara.x + posBorda.mascara.w <= 328 + 1e-3);
+  assert.ok(posBorda.mascara.y + posBorda.mascara.h <= 478 + 1e-3);
+
+  // 7. CSInterface.js expõe addEventListener/removeEventListener para tema dinâmico CEP
+  const csEventos = [];
+  const csSandbox = {
+    window: null,
+    __adobe_cep__: {
+      addEventListener(tipo, fn) { csEventos.push(['add', tipo, typeof fn]); },
+      removeEventListener(tipo, fn) { csEventos.push(['remove', tipo, typeof fn]); }
+    }
+  };
+  csSandbox.window = csSandbox;
+  vm.runInNewContext(readFileSync(path.join(RAIZ, 'plugins/adobe-cep/js/CSInterface.js'), 'utf8'), csSandbox);
+  const csInst = new csSandbox.CSInterface();
+  const noop = () => {};
+  csInst.addEventListener('com.adobe.csxs.events.ThemeColorChanged', noop);
+  csInst.removeEventListener('com.adobe.csxs.events.ThemeColorChanged', noop);
+  assert.deepEqual(csEventos, [
+    ['add', 'com.adobe.csxs.events.ThemeColorChanged', 'function'],
+    ['remove', 'com.adobe.csxs.events.ThemeColorChanged', 'function']
+  ]);
 });
 
 console.log(`\nResumo Fase F4: ${passaram} passaram, ${falharam} falharam.`);

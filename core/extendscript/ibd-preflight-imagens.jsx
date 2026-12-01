@@ -1,4 +1,4 @@
-/* Lê apenas os cabeçalhos JPEG. A matriz e a caixa do Illustrator medem o PPI no layout. */
+/** Lê apenas os cabeçalhos JPEG. A matriz e a caixa do Illustrator medem o PPI no layout. */
 var IBDPreflightImagens=(function () {
   function jpeg(arquivo){
     var ext=arquivo.name.match(/\.jpe?g$/i);

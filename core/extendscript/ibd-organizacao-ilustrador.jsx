@@ -1,4 +1,4 @@
-/* Reorganização estrutural sem alterar a ordem de pintura do documento. */
+/** Reorganização estrutural sem alterar a ordem de pintura do documento. */
 var IBDOrganizacao=(function(p){
   var classes=['Textos','Imagens incorporadas','Vínculos','Elementos gráficos','Grupos mistos'];
 

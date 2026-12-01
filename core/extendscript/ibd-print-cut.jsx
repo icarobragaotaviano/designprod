@@ -1,4 +1,4 @@
-/* Geometria Print & Cut em mm, com origem no topo esquerdo e Y para baixo. */
+/** Geometria Print & Cut em mm, com origem no topo esquerdo e Y para baixo. */
 #include "../../nobel/imposicao/grade.js"
 
 var IBDPrintCut = (function () {

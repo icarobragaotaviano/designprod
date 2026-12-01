@@ -1,4 +1,4 @@
-/* Geometria em milímetros, a partir do canto superior esquerdo da peça. */
+/** Geometria em milímetros, a partir do canto superior esquerdo da peça. */
 var IBDEstruturas = (function () {
   function ret(x,y,w,h) {return [x,y,w,h];}
   function cantos(w,h) {return [[0,0],[w,0],[w,h],[0,h]];}

@@ -4,17 +4,19 @@ set "EXT_ID=com.ibd.cep.ferramentas"
 set "DEST=%APPDATA%\Adobe\CEP\extensions\%EXT_ID%"
 set "BACKUP=%DEST%.anterior"
 
-echo === Instalador DesignProd Imposicao F1 (Adobe CEP / Windows) ===
+echo === Instalador DesignProd Imposicao F4 (Adobe CEP / Windows) ===
 if not exist "%~dp0host\runner.jsx" (
   echo [ERRO] Arquivo obrigatorio ausente: host\runner.jsx
   pause
   exit /b 1
 )
-if not exist "%~dp0bundle\folha\contrato-v2.js" (
-  echo [ERRO] Arquivo obrigatorio ausente: bundle\folha\contrato-v2.js
-  echo Execute "npm run build:plugins" antes de distribuir este pacote.
-  pause
-  exit /b 1
+for %%F in (engine.js operacoes.js contrato-v2.js relatorio.js biblioteca.js editorial.js gang.js conectores.js industrial.js legado.js) do (
+  if not exist "%~dp0bundle\folha\%%F" (
+    echo [ERRO] Arquivo obrigatorio ausente: bundle\folha\%%F
+    echo Execute "npm run build:plugins" antes de distribuir este pacote.
+    pause
+    exit /b 1
+  )
 )
 
 if exist "%BACKUP%" rmdir /s /q "%BACKUP%"

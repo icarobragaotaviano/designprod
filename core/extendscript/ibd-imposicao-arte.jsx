@@ -1,4 +1,4 @@
-/* Monta um documento novo a partir das pranchetas numeradas da arte original. */
+/** Monta um documento novo a partir das pranchetas numeradas da arte original. */
 var IBDImposicaoArte = (function(p,e,plano){
   var pt=p.pt;
   var viradas=['Lateral · esquerda ↔ direita','Pelo topo · cabeça com pé'];

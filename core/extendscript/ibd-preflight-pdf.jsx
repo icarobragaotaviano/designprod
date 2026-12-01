@@ -1,4 +1,4 @@
-/* Salva em um segundo documento, preservando o AI aberto e a resolução de vínculos relativos. */
+/** Salva em um segundo documento, preservando o AI aberto e a resolução de vínculos relativos. */
 var IBDPreflightPDF=(function(p){
   function presets(legado){
     var opcoes=app.PDFPresetsList, out=[];

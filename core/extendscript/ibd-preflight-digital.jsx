@@ -1,4 +1,4 @@
-/* Levanta ocorrências e prepara correções sem modificar o documento durante a análise. */
+/** Levanta ocorrências e prepara correções sem modificar o documento durante a análise. */
 var IBDPreflightDigital=(function (p,regras,imagens) {
   var margemEps=0.005, overlay='_PREFLIGHT_ALERTAS';
   var fixos={branco:'Remover sobreimpressão de brancos',preto:'Sanear preto composto em texto pequeno e traço fino',

@@ -38,6 +38,18 @@
     root.__adobe_cep__.evalScript(script, callback || function () {});
   };
 
+  CSInterface.prototype.addEventListener = function (type, listener, obj) {
+    if (root.__adobe_cep__ && typeof root.__adobe_cep__.addEventListener === 'function') {
+      root.__adobe_cep__.addEventListener(type, listener, obj);
+    }
+  };
+
+  CSInterface.prototype.removeEventListener = function (type, listener, obj) {
+    if (root.__adobe_cep__ && typeof root.__adobe_cep__.removeEventListener === 'function') {
+      root.__adobe_cep__.removeEventListener(type, listener, obj);
+    }
+  };
+
   root.SystemPath = SystemPath;
   root.CSInterface = CSInterface;
 }(window));

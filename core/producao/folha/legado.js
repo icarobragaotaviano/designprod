@@ -98,7 +98,11 @@
           // Origem Preps é inferior esquerda -> converte para superior esquerda do Contrato v2
           const yTopo = arred(sh - yBase - h, 3);
           const caixaCorte = { x, y: yTopo, w, h };
-          const mascara = { x: arred(x - bleed, 3), y: arred(yTopo - bleed, 3), w: arred(w + 2 * bleed, 3), h: arred(h + 2 * bleed, 3) };
+          const mx0 = arred(Math.max(0, x - bleed), 3);
+          const my0 = arred(Math.max(0, yTopo - bleed), 3);
+          const mx1 = arred(Math.min(sw, x + w + bleed), 3);
+          const my1 = arred(Math.min(sh, yTopo + h + bleed), 3);
+          const mascara = { x: mx0, y: my0, w: arred(Math.max(0.01, mx1 - mx0), 3), h: arred(Math.max(0.01, my1 - my0), 3) };
           const faceId = `F01-${lado}`;
           const alvo = lado === 'verso' ? posVerso : posFrente;
           alvo.push({
@@ -113,7 +117,12 @@
             caixaUtil: 'TrimBox',
             tipoConteudo: 'conteudo',
             caixaCorte,
-            sangriaEfetiva: { top: bleed, right: bleed, bottom: bleed, left: bleed },
+            sangriaEfetiva: {
+              top: arred(Math.max(0, yTopo - my0), 3),
+              right: arred(Math.max(0, mx1 - (x + w)), 3),
+              bottom: arred(Math.max(0, my1 - (yTopo + h)), 3),
+              left: arred(Math.max(0, x - mx0), 3)
+            },
             mascara,
             angulo: ang === 0 ? 0 : ang,
             matrizAfim: v2.matrizAfimPosicao(caixaCorte, ang),

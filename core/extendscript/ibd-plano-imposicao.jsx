@@ -1,4 +1,4 @@
-/* Plano ortogonal em mm para as pranchetas de impressão no Illustrator. */
+/** Plano ortogonal em mm para as pranchetas de impressão no Illustrator. */
 var IBDPlanoImposicao = (function () {
   function completar(n, mult) {return Math.ceil(n / mult) * mult;}
   function celula(pagina,x,y,o,l,r) {

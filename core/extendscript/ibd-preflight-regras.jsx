@@ -1,4 +1,4 @@
-/* Regras sem dependência do DOM do Illustrator. Limites em mm, pt e porcentagens. */
+/** Regras sem dependência do DOM do Illustrator. Limites em mm, pt e porcentagens. */
 var IBDPreflightRegras = (function () {
   var maquinas=[
     {nome:'Konica Minolta Color · C4080',w:330.2,h:487.7,pinca:5,mono:false,estacao:false},
