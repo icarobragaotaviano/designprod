@@ -21,6 +21,24 @@
   var catalogo = window.IBDCatalogo || { marca: 'IBD', versao: '0.1.0', ferramentas: [] };
 
   var env = cs.getHostEnvironment();
+  function aplicarTemaHost() {
+    try {
+      var atual = cs.getHostEnvironment();
+      var cor = atual && atual.appSkinInfo && atual.appSkinInfo.panelBackgroundColor && atual.appSkinInfo.panelBackgroundColor.color;
+      if (cor && typeof cor.red === 'number') {
+        var lum = 0.299 * cor.red + 0.587 * cor.green + 0.114 * cor.blue;
+        document.documentElement.setAttribute('data-tema', lum >= 128 ? 'claro' : 'escuro');
+      } else {
+        document.documentElement.setAttribute('data-tema', 'escuro');
+      }
+    } catch (e) {
+      document.documentElement.setAttribute('data-tema', 'escuro');
+    }
+  }
+  aplicarTemaHost();
+  if (typeof cs.addEventListener === 'function') {
+    cs.addEventListener('com.adobe.csxs.events.ThemeColorChanged', aplicarTemaHost);
+  }
   var appDetectado = MAPA_HOST[env && env.appName] || 'illustrator';
   var appAtivo = appDetectado;
   var atalhosDocumento;
