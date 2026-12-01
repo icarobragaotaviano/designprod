@@ -1,4 +1,4 @@
-/* Folha F1/F2/F3 no CEP do Illustrator: peças avulsas, cadernos editoriais, repetição/rótulos, gang automático, JDF/PPF e ponte v2. */
+/* Folha F1/F2/F3/F4 no CEP do Illustrator: peças avulsas, cadernos editoriais, repetição/rótulos, gang automático, rotativa multibobina, legado Preps e JDF/PPF/PS. */
 (function (root) {
   'use strict';
 
@@ -14,11 +14,11 @@
     var barra = id('barra'), sangrada = id('sangrada'), barraPrevia = id('barra-previa');
     var badgeEstado = id('estado-badge'), btnAprovar = id('aprovar');
     var btnExportarJson = id('exportar-json'), btnBaixarRel = id('baixar-relatorio'), btnBaixarBoneco = id('baixar-boneco');
-    var btnExportarJdf = id('exportar-jdf'), btnExportarPpf = id('exportar-ppf');
+    var btnExportarJdf = id('exportar-jdf'), btnExportarPpf = id('exportar-ppf'), btnExportarPs = id('exportar-ps');
     var btnVerFrente = id('ver-frente'), btnVerVerso = id('ver-verso'), btnVerSobrepor = id('ver-sobrepor');
     var btnZoomMenos = id('zoom-menos'), btnZoomMais = id('zoom-mais'), lblZoom = id('zoom-label');
     var btnLerSelecao = id('ler-selecao'), seletorForma = id('seletor-forma');
-    var btnModoAvulsas = id('modo-avulsas'), btnModoEditorial = id('modo-editorial'), btnModoRepeticao = id('modo-repeticao'), btnModoGang = id('modo-gang');
+    var btnModoAvulsas = id('modo-avulsas'), btnModoEditorial = id('modo-editorial'), btnModoRepeticao = id('modo-repeticao'), btnModoGang = id('modo-gang'), btnModoRotativa = id('modo-rotativa');
     var inspetorPos = id('inspetor-pos'), posTitulo = id('pos-titulo'), posMeta = id('pos-meta');
     var btnPosTravar = id('pos-travar'), btnPosBranco = id('pos-branco'), btnPosLocalizar = id('pos-localizar');
     var selPresetPdf = id('preset-pdf'), opcoesV2 = id('opcoes-v2');
@@ -28,6 +28,8 @@
     var editorialMod = root.FolhaEditorialF2 || null;
     var gangMod = root.FolhaGangF3 || null;
     var conectoresMod = root.FolhaConectoresF3 || null;
+    var industrialMod = root.FolhaIndustrialF4 || null;
+    var legadoMod = root.FolhaLegadoF4 || null;
 
     if (!root.FolhaOperacoes || !producao || !v2) {
       previa.textContent = 'O Folha requer uma versão do painel CEP com suporte ao motor JavaScript atual.';
@@ -94,6 +96,7 @@
       var ehEditorial = modoTrabalho === 'editorial';
       var ehRepeticao = modoTrabalho === 'repeticao';
       var ehGang = modoTrabalho === 'gang';
+      var ehRotativa = modoTrabalho === 'rotativa';
 
       if (btnModoAvulsas) btnModoAvulsas.setAttribute('aria-pressed', String(ehAvulsas));
       if (btnModoEditorial) {
@@ -108,18 +111,24 @@
         btnModoGang.setAttribute('aria-pressed', String(ehGang));
         btnModoGang.disabled = !gangMod;
       }
+      if (btnModoRotativa) {
+        btnModoRotativa.setAttribute('aria-pressed', String(ehRotativa));
+        btnModoRotativa.disabled = !industrialMod;
+      }
 
       var blocoEd = id('bloco-editorial');
       var blocoRep = id('bloco-repeticao');
       var blocoGang = id('bloco-gang');
+      var blocoRot = id('bloco-rotativa');
       var dimWrap = id('dimensoes-wrap');
       var virWrap = id('virada-wrap');
       var wireoBox = id('wireo-opcoes');
       if (blocoEd) blocoEd.hidden = !ehEditorial;
       if (blocoRep) blocoRep.hidden = !ehRepeticao;
       if (blocoGang) blocoGang.hidden = !ehGang;
+      if (blocoRot) blocoRot.hidden = !ehRotativa;
       if (dimWrap) dimWrap.hidden = !ehAvulsas;
-      if (virWrap) virWrap.hidden = ehRepeticao;
+      if (virWrap) virWrap.hidden = ehRepeticao || ehRotativa;
       if (wireoBox) {
         var enc = id('encadernacao') ? id('encadernacao').value : 'saddle';
         wireoBox.hidden = !(ehEditorial && (enc === 'wireo' || enc === 'spiral'));
@@ -128,12 +137,12 @@
       var modo = ehAvulsas ? modoPranchetaAtual() : 'folha_maquina';
       var ajuste = modo === 'ajustar_montagem';
       var fracionaria = modo === 'grade_fracionaria';
-      id('papel-opcao').hidden = id('papel-medidas').hidden = ajuste;
+      id('papel-opcao').hidden = id('papel-medidas').hidden = ajuste || ehRotativa;
       id('grade-medidas').hidden = !(ajuste || fracionaria);
-      ['sw', 'sh'].forEach(function (k) { form.elements[k].disabled = ajuste; });
+      ['sw', 'sh'].forEach(function (k) { form.elements[k].disabled = ajuste || ehRotativa; });
       ['margem', 'pinca', 'pincaLado'].forEach(function (k) { form.elements[k].disabled = ajuste; });
       ['pw', 'ph'].forEach(function (k) { form.elements[k].disabled = fracionaria; });
-      formato.disabled = ajuste;
+      formato.disabled = ajuste || ehRotativa;
       form.elements.colunas.disabled = form.elements.linhas.disabled = !(ajuste || fracionaria);
       var orientacao = form.elements.orientation;
       Array.prototype.forEach.call(orientacao.options, function (opt) {
@@ -271,6 +280,7 @@
       btnExportarJson.disabled = true;
       if (btnExportarJdf) btnExportarJdf.disabled = true;
       if (btnExportarPpf) btnExportarPpf.disabled = true;
+      if (btnExportarPs) btnExportarPs.disabled = true;
       btnBaixarRel.disabled = true;
       if (btnBaixarBoneco) btnBaixarBoneco.hidden = true;
       if (seletorForma) seletorForma.hidden = true;
@@ -540,6 +550,44 @@
       };
     }
 
+    function construirConfigRotativaF4() {
+      opcoesMarcas = lerOpcoesMarcas();
+      var numBobinas = Math.max(1, Math.min(6, parseInt(id('rot-bobinas') ? id('rot-bobinas').value : '2', 10) || 2));
+      var largBobina = Number(id('rot-largura') ? id('rot-largura').value : '840') || 840;
+      var cutoff = Number(id('rot-cutoff') ? id('rot-cutoff').value : '578') || 578;
+      var fitas = Math.max(1, Math.min(4, parseInt(id('rot-fitas') ? id('rot-fitas').value : '2', 10) || 2));
+      var growth = Number(id('rot-growth') ? id('rot-growth').value : '0.12');
+      var modoDob = (id('rot-modo') && id('rot-modo').value) || 'straight';
+
+      var bobinas = [];
+      for (var i = 0; i < numBobinas; i++) {
+        bobinas.push({
+          id: 'WEB-' + (i + 1),
+          nome: 'Bobina ' + (i + 1),
+          larguraBobinaMm: largBobina,
+          fitas: fitas,
+          crescimentoPorUnidadeMm: Number.isFinite(growth) ? growth : 0.12
+        });
+      }
+      var fontes = fonteFrente
+        ? [{ id: 'FNT-ROT', uriRelativa: fonteFrente.caminho, tipo: 'pdf', totalPaginas: Math.max(numBobinas * fitas * 8, 99), estadoVinculo: 'ok' }]
+        : [];
+
+      return {
+        os: opcoesMarcas.os,
+        cliente: id('cliente').value.trim(),
+        cutoffMm: cutoff,
+        pw: Number(form.elements.pw.value),
+        ph: Number(form.elements.ph.value),
+        bleed: Number(form.elements.bleed.value),
+        tiragem: parseInt(form.elements.qty.value, 10) || 10000,
+        modoDobradeira: modoDob,
+        barra: opcoesMarcas.barra,
+        fontes: fontes,
+        bobinas: bobinas
+      };
+    }
+
     function desenharSvgEl(pai, nome, atributos) {
       var el = document.createElementNS('http://www.w3.org/2000/svg', nome);
       Object.keys(atributos).forEach(function (chave) { el.setAttribute(chave, String(atributos[chave])); });
@@ -607,7 +655,7 @@
       formas.forEach(function (fm, idxFm) {
         var opt = document.createElement('option');
         opt.value = String(idxFm);
-        opt.textContent = fm.id + (fm.cadernoIndice ? (' · Cad. ' + fm.cadernoIndice) : '');
+        opt.textContent = fm.id + (fm.cadernoIndice ? (' · Cad. ' + fm.cadernoIndice) : (fm.bobinaId ? (' · ' + fm.bobinaId) : ''));
         seletorForma.appendChild(opt);
       });
       seletorForma.value = String(formaAtivaIdx);
@@ -818,17 +866,21 @@
         var posesFace = forma.faces[0].posicoes.length;
         var areaPecas = forma.faces[0].posicoes.reduce(function (acc, p) { return acc + p.caixaCorte.w * p.caixaCorte.h; }, 0);
         var usoFolha = (100 * areaPecas) / (forma.dimensoes.sw * forma.dimensoes.sh);
-        var folhas = planoV2.resultadoMotor
-          ? planoV2.resultadoMotor.total
-          : (planoV2.gang
-            ? (forma.folhasNecessarias || planoV2.gang.totalFolhas)
-            : (planoV2.editorial ? (planoV2.trabalho.tiragem * planoV2.formas.length) : Math.ceil(planoV2.trabalho.tiragem / Math.max(1, posesFace))));
+        var folhas = planoV2.rotativa
+          ? planoV2.rotativa.revolucoes
+          : (planoV2.resultadoMotor
+            ? planoV2.resultadoMotor.total
+            : (planoV2.gang
+              ? (forma.folhasNecessarias || planoV2.gang.totalFolhas)
+              : (planoV2.editorial ? (planoV2.trabalho.tiragem * planoV2.formas.length) : Math.ceil(planoV2.trabalho.tiragem / Math.max(1, posesFace)))));
         var estiloMeta = v2.ESTILOS_TRABALHO[forma.estiloTrabalho] || v2.ESTILOS_TRABALHO.single;
         var cortes = (planoV2.planoCortes && planoV2.planoCortes[formaAtivaIdx]) ? planoV2.planoCortes[formaAtivaIdx].totalCortes : 0;
 
         id('poses').textContent = String(posesFace);
         id('rendimento').textContent = usoFolha.toLocaleString('pt-BR', { maximumFractionDigits: 2, minimumFractionDigits: 2 }) + '%';
-        id('total').textContent = folhas.toLocaleString('pt-BR') + ' fls · ' + (forma.conjuntosChapas || 1) + ' conj.';
+        id('total').textContent = planoV2.rotativa
+          ? (folhas.toLocaleString('pt-BR') + ' rev. · ' + planoV2.rotativa.totalBobinas + ' bob.')
+          : (folhas.toLocaleString('pt-BR') + ' fls · ' + (forma.conjuntosChapas || 1) + ' conj.');
         var extraResumo = '';
         if (planoV2.editorial) {
           extraResumo = ' · ' + planoV2.editorial.padraoDobra.id + ' (' + planoV2.formas.length + ' forma(s), lomb. ' + planoV2.editorial.lombada.valorMm + ' mm)';
@@ -840,6 +892,9 @@
         } else if (planoV2.gang) {
           extraResumo = ' · Gang ' + planoV2.gang.totalSkus + ' SKUs (R$ ' + planoV2.gang.custoTotal.toFixed(2) +
             (planoV2.gang.economiaVsSeparado > 0 ? (', econ. R$ ' + planoV2.gang.economiaVsSeparado.toFixed(2)) : '') + ')';
+        } else if (planoV2.rotativa) {
+          extraResumo = ' · Rotativa ' + planoV2.rotativa.totalBobinas + ' bob. / ' + planoV2.rotativa.totalFitas +
+            ' fitas (' + planoV2.rotativa.totalMetrosLineares + ' m)';
         }
         previa.textContent = (origem === 'arquivo' ? 'Plano importado · ' : '') +
           forma.dimensoes.sw.toFixed(1) + ' × ' + forma.dimensoes.sh.toFixed(1) + ' mm · ' +
@@ -882,7 +937,7 @@
             podeAplicar = true;
           }
         } else {
-          mensagens.push({ gravidade: 'aviso', mensagem: 'Para modos Editorial/Repetição/Gang, selecione "Pacote v2 · AI + PDF + Relatório".' });
+          mensagens.push({ gravidade: 'aviso', mensagem: 'Para modos Editorial/Repetição/Gang/Rotativa, selecione "Pacote v2 · AI + PDF + Relatório".' });
         }
       }
 
@@ -892,6 +947,7 @@
       btnExportarJson.disabled = !pronto;
       if (btnExportarJdf) btnExportarJdf.disabled = !pronto || !conectoresMod;
       if (btnExportarPpf) btnExportarPpf.disabled = !pronto || !conectoresMod;
+      if (btnExportarPs) btnExportarPs.disabled = !pronto || !industrialMod;
       btnBaixarRel.disabled = !pronto || !relatorioMod;
       if (btnBaixarBoneco) btnBaixarBoneco.hidden = !(pronto && planoV2.editorial && editorialMod);
     }
@@ -906,6 +962,8 @@
           planoV2 = editorialMod.planejarRepeticaoEmbalagem(construirConfigRepeticaoF2());
         } else if (modoTrabalho === 'gang' && gangMod) {
           planoV2 = gangMod.planejarGangAutomatico(construirConfigGangF3());
+        } else if (modoTrabalho === 'rotativa' && industrialMod) {
+          planoV2 = industrialMod.planejarRotativaMultibobina(construirConfigRotativaF4());
         } else {
           planoV2 = v2.planejarPilotoF1(construirConfigF1());
         }
@@ -920,6 +978,7 @@
     function alternarModoTrabalho(novoModo) {
       if ((novoModo === 'editorial' || novoModo === 'repeticao') && !editorialMod) return;
       if (novoModo === 'gang' && !gangMod) return;
+      if (novoModo === 'rotativa' && !industrialMod) return;
       modoTrabalho = novoModo;
       formaAtivaIdx = 0;
       vistaAtiva = 'frente';
@@ -931,6 +990,7 @@
     if (btnModoEditorial) btnModoEditorial.addEventListener('click', function () { alternarModoTrabalho('editorial'); });
     if (btnModoRepeticao) btnModoRepeticao.addEventListener('click', function () { alternarModoTrabalho('repeticao'); });
     if (btnModoGang) btnModoGang.addEventListener('click', function () { alternarModoTrabalho('gang'); });
+    if (btnModoRotativa) btnModoRotativa.addEventListener('click', function () { alternarModoTrabalho('rotativa'); });
     if (seletorForma) {
       seletorForma.addEventListener('change', function () {
         formaAtivaIdx = Math.max(0, parseInt(seletorForma.value, 10) || 0);
@@ -1127,7 +1187,17 @@
       });
     }
 
-    /* ---------------- Importar JSON (v1/v2) ou JDF CIP4 ---------------- */
+    if (btnExportarPs) {
+      btnExportarPs.addEventListener('click', function () {
+        if (!planoV2 || !industrialMod) return;
+        var resPs = industrialMod.exportarPostScriptResumo(planoV2);
+        var nome = planoV2.trabalho.os.replace(/[^A-Za-z0-9_-]/g, '_') + '_rev' + planoV2.trabalho.revisao + '_imposicao.ps';
+        baixarArquivoTexto(nome, resPs.postscript, 'application/postscript;charset=utf-8');
+        status.textContent = 'PostScript Level 3 exportado: ' + nome + ' (' + resPs.metadados.totalPaginas + ' página(s)).';
+      });
+    }
+
+    /* ---------------- Importar JSON (v1/v2), JDF CIP4 ou Legado Preps/PJTF ---------------- */
 
     arquivo.addEventListener('change', function () {
       var selecionado = arquivo.files[0];
@@ -1145,10 +1215,23 @@
           var textoBruto = String(leitor.result).replace(/^\uFEFF/, '');
           origem = 'arquivo';
           var ehJdf = /\.(jdf|xml)$/i.test(selecionado.name || '') || /^\s*</.test(textoBruto);
+          var ehLegado = /\.(tpl|job|smk|pjtf)$/i.test(selecionado.name || '') || /^\s*%SSi|\/PJTF|\/JobTicket|^Mark\s*=/im.test(textoBruto);
           if (ehJdf) {
             if (!conectoresMod) throw Error('Conector JDF indisponível neste build do painel.');
             planoV2 = conectoresMod.importarJdf(textoBruto, { osPadrao: id('os').value.trim() || '2026-000001' });
             status.textContent = 'JDF importado: OS ' + planoV2.trabalho.os + ' · ' + planoV2.formas.length + ' forma(s).';
+          } else if (ehLegado) {
+            if (!legadoMod) throw Error('Importador legado Preps indisponível neste build do painel.');
+            var resLeg = legadoMod.detectarEImportarLegado(selecionado.name || 'legado', textoBruto, {
+              osPadrao: id('os').value.trim() || '2026-000001'
+            });
+            if (resLeg.tipo === 'conjunto_marcas') {
+              var cm = resLeg.conjuntoMarcas;
+              status.textContent = 'SmartMarks (.smk) importado: "' + cm.nome + '" (' + cm.origemLegado.regrasConvertidas + ' regra(s) convertida(s)).';
+              return;
+            }
+            planoV2 = resLeg.plano;
+            status.textContent = 'Legado (' + resLeg.auditoria.formato + ') migrado: OS ' + planoV2.trabalho.os + ' · revisão aberta para conferência.';
           } else {
             var entrada = JSON.parse(textoBruto);
             if (entrada.versaoContrato === 2) {
@@ -1187,7 +1270,7 @@
           posSelecionadaId = null;
           atualizarResumoEControles();
         } catch (erro) {
-          limpar(erro instanceof SyntaxError ? 'O arquivo não contém um JSON/JDF Folha válido.' : erro.message);
+          limpar(erro instanceof SyntaxError ? 'O arquivo não contém um JSON/JDF/Legado Folha válido.' : erro.message);
         }
       };
       leitor.onerror = function () { if (leitura === revisaoUi) limpar('Não foi possível ler o plano.'); };

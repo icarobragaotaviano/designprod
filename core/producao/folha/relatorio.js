@@ -296,11 +296,46 @@
 
     const conectoresGerados = opcoes.conectoresGerados || null;
     const blocoConectoresHtml = Array.isArray(conectoresGerados) && conectoresGerados.length
-      ? `<section class="bloco"><h2>Conectores industriais (R13 · R14)</h2>` +
+      ? `<section class="bloco"><h2>Conectores industriais (R13 · R14) / Fluxo (R19)</h2>` +
         `<table><thead><tr><th>Conector</th><th>Arquivo</th><th>Status de homologação</th></tr></thead>` +
         `<tbody>${conectoresGerados.map(c =>
           `<tr><td>${esc(c.tipo)}</td><td><code>${esc(c.arquivo)}</code></td><td>${esc(c.status)}</td></tr>`
         ).join('')}</tbody></table></section>`
+      : '';
+
+    const rot = planoV2.rotativa || null;
+    const blocoRotativaHtml = rot
+      ? `<section class="bloco"><h2>Rotativa multibobina e crescimento de banda (R16 · R17 · T12)</h2>` +
+        `<p>Cutoff: <strong>${num(rot.cutoffMm, 1)} mm</strong> · Dobradeira: <strong>${esc(rot.modoDobradeira)}</strong> · ` +
+        `Bobinas: <strong>${rot.totalBobinas}</strong> · Fitas reunidas: <strong>${rot.totalFitas}</strong> · ` +
+        `Revoluções: <strong>${rot.revolucoes}</strong> · Consumo: <strong>${num(rot.totalMetrosLineares, 1)} m (${num(rot.totalPesoKg, 1)} kg)</strong></p>` +
+        `<table><thead><tr><th>Ordem</th><th>Bobina</th><th>Fita</th><th>Forma</th><th>Fólios</th><th>Barra inversão</th></tr></thead>` +
+        `<tbody>${(rot.reuniaoDobradeira || []).map(r =>
+          `<tr><td>${r.ordemReuniao}</td><td>${esc(r.bobinaId)}</td><td>${esc(r.fitaId)}</td><td>${esc(r.formaId)}</td><td>${r.folioInicio}–${r.folioFim}</td><td>${r.barraInversao ? 'Sim' : 'Direta'}</td></tr>`
+        ).join('')}</tbody></table></section>`
+      : '';
+
+    const mos = opcoes.mosaicoMidia || null;
+    const blocoMosaicoHtml = mos
+      ? `<section class="bloco"><h2>Mosaico / Tiling de mídia (R15)</h2>` +
+        `<p>Arte: <strong>${num(mos.arteOriginalMm.w, 1)} × ${num(mos.arteOriginalMm.h, 1)} mm</strong> · ` +
+        `Mídia: <strong>${num(mos.midiaMm.w, 1)} × ${num(mos.midiaMm.h, 1)} mm</strong> · ` +
+        `Sobreposição: <strong>${num(mos.sobreposicaoMm, 1)} mm</strong> · ` +
+        `Grade: <strong>${mos.grade.colunas} × ${mos.grade.linhas} (${mos.grade.totalPaineis} painéis · ${num(mos.areaTotalMidiaM2, 2)} m²)</strong></p></section>`
+      : '';
+
+    const mc = opcoes.mapeamentoCanais || null;
+    const blocoCanaisHtml = mc
+      ? `<section class="bloco"><h2>Mapeamento de canais e separações (R20)</h2>` +
+        `<p>Chapas base: <strong>${esc((mc.chapasBase || []).join(', '))}</strong> · Não imprimíveis (faca/técnico): <strong>${esc((mc.naoImprimiveis || []).join(', ') || 'nenhum')}</strong></p></section>`
+      : '';
+
+    const leg = planoV2.origemLegado || null;
+    const blocoLegadoHtml = leg
+      ? `<section class="bloco"><h2>Auditoria de migração legada (R18)</h2>` +
+        `<p>Formato: <strong>${esc(leg.formato)}</strong> · Homologação: <strong>${esc(leg.homologacaoLegado || 'pendente')}</strong>` +
+        (leg.camposNaoSuportados?.length ? ` · Campos ignorados: <code>${esc(leg.camposNaoSuportados.join(', '))}</code>` : '') +
+        `</p></section>`
       : '';
 
     const blocoVerifHtml = verificacaoPdf
@@ -357,13 +392,17 @@
   <div class="kpi"><dt>Papel / Folha</dt><dd>${num(planoV2.papel.largura)} × ${num(planoV2.papel.altura)} mm</dd></div>
   <div class="kpi"><dt>Estilo de trabalho</dt><dd>${esc(estiloMeta.nome)}</dd></div>
   <div class="kpi"><dt>Pinça / Borda</dt><dd>${num(planoV2.maquina.pinca)} mm (${esc(planoV2.maquina.pincaLado)})</dd></div>
-  <div class="kpi"><dt>Tiragem / Folhas</dt><dd>${planoV2.trabalho.tiragem} un. · ${planoV2.resultadoMotor?.total ?? gang?.totalFolhas ?? formas.length} ${(planoV2.resultadoMotor?.total || gang?.totalFolhas) ? 'folhas' : 'forma(s)'}</dd></div>
+  <div class="kpi"><dt>Tiragem / Folhas</dt><dd>${planoV2.trabalho.tiragem} un. · ${planoV2.resultadoMotor?.total ?? gang?.totalFolhas ?? rot?.revolucoes ?? formas.length} ${(planoV2.resultadoMotor?.total || gang?.totalFolhas) ? 'folhas' : (rot ? 'rev.' : 'forma(s)')}</dd></div>
 </dl>
 
 ${blocosFormasHtml}
 ${blocoEditorialHtml}
 ${blocoRepeticaoHtml}
 ${blocoGangHtml}
+${blocoRotativaHtml}
+${blocoMosaicoHtml}
+${blocoCanaisHtml}
+${blocoLegadoHtml}
 ${blocoVersoesHtml}
 ${blocoCutStackHtml}
 ${blocoConectoresHtml}
@@ -418,6 +457,10 @@ ${blocoVerifHtml}
         editorial: ed ? { padraoDobra: ed.padraoDobra?.id, lombadaMm: ed.lombada?.valorMm, mapaAlceamento: ed.mapaAlceamento } : null,
         repeticao: rep ? { contagemPorSku: rep.contagemPorSku, bloqueadas: rep.bloqueadas?.length || 0 } : null,
         gang: gang ? { totalFormas: gang.totalFormas, totalFolhas: gang.totalFolhas, custoTotal: gang.custoTotal, economiaVsSeparado: gang.economiaVsSeparado } : null,
+        rotativa: rot ? { cutoffMm: rot.cutoffMm, totalBobinas: rot.totalBobinas, totalFitas: rot.totalFitas, revolucoes: rot.revolucoes } : null,
+        mosaicoMidia: mos ? { totalPaineis: mos.grade.totalPaineis } : null,
+        mapeamentoCanais: mc ? { chapasBase: mc.chapasBase, naoImprimiveis: mc.naoImprimiveis } : null,
+        origemLegado: leg,
         conectoresGerados: conectoresGerados || [],
         matrizChapas: matriz,
         corteEmpilhamento: csDados ? { totalRegistros: csDados.totalRegistros, totalFolhas: csDados.totalFolhas } : null,

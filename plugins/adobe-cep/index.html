@@ -76,8 +76,8 @@
           <p id="status-imposicao" class="status-atalho" role="status" hidden></p>
           <div class="folha-cab-os">
             <div>
-              <h2 id="folha-titulo"><span id="icone-folha"></span> Folha · Imposição F3</h2>
-              <p class="folha-descricao">Peças avulsas, cadernos editoriais, repetição de rótulos, gang automático e conectores JDF/PPF.</p>
+              <h2 id="folha-titulo"><span id="icone-folha"></span> Folha · Imposição F4</h2>
+              <p class="folha-descricao">Peças avulsas, editorial, repetição, gang automático, rotativas multibobina e conectores JDF/PPF/PS.</p>
             </div>
             <span id="folha-estado-badge" class="folha-estado-badge">Rascunho · rev. 0</span>
           </div>
@@ -86,6 +86,7 @@
             <button type="button" id="folha-modo-editorial" class="folha-btn-mini" role="tab" aria-pressed="false">Editorial / Cadernos</button>
             <button type="button" id="folha-modo-repeticao" class="folha-btn-mini" role="tab" aria-pressed="false">Repetição / Rótulos</button>
             <button type="button" id="folha-modo-gang" class="folha-btn-mini" role="tab" aria-pressed="false">Gang automático</button>
+            <button type="button" id="folha-modo-rotativa" class="folha-btn-mini" role="tab" aria-pressed="false">Rotativa / Bobinas</button>
           </div>
           <div class="folha-layout">
             <form id="folha-form" class="folha-parametros">
@@ -292,6 +293,25 @@ SKU-C; 90; 50; 6000; 3</textarea>
                 </label>
               </fieldset>
 
+              <fieldset id="folha-bloco-rotativa" class="folha-bloco" hidden>
+                <legend>3E · Rotativa multibobina e crescimento de banda (R16 · R17)</legend>
+                <div class="folha-trio">
+                  <label>Bobinas <input id="folha-rot-bobinas" type="number" min="1" max="6" step="1" value="2"></label>
+                  <label>Larg. bobina (mm) <input id="folha-rot-largura" type="number" min="200" step="1" value="840"></label>
+                  <label>Cutoff (mm) <input id="folha-rot-cutoff" type="number" min="200" step="1" value="578"></label>
+                </div>
+                <div class="folha-trio">
+                  <label>Fitas / bobina <input id="folha-rot-fitas" type="number" min="1" max="4" step="1" value="2"></label>
+                  <label>Web growth/un. (mm) <input id="folha-rot-growth" type="number" min="0" step="0.02" value="0.12"></label>
+                  <label>Dobradeira
+                    <select id="folha-rot-modo">
+                      <option value="straight">Straight (2 cópias/rev.)</option>
+                      <option value="collect">Collect (1 cópia/rev.)</option>
+                    </select>
+                  </label>
+                </div>
+              </fieldset>
+
               <details class="folha-detalhe">
                 <summary>Refile, pinça e fibra</summary>
                 <div class="folha-pilha">
@@ -311,8 +331,8 @@ SKU-C; 90; 50; 6000; 3</textarea>
               <div class="folha-acoes">
                 <button class="folha-acao primaria" type="submit">Calcular montagem</button>
                 <div class="folha-importar">
-                  <input id="folha-arquivo" type="file" accept=".json,.jdf,.xml,application/json,application/xml,text/xml">
-                  <label class="folha-acao" for="folha-arquivo">Importar JSON / JDF</label>
+                  <input id="folha-arquivo" type="file" accept=".json,.jdf,.xml,.tpl,.job,.smk,.pjtf,application/json,application/xml,text/xml">
+                  <label class="folha-acao" for="folha-arquivo">Importar JSON / JDF / Legado</label>
                 </div>
               </div>
             </form>
@@ -419,6 +439,7 @@ SKU-C; 90; 50; 6000; 3</textarea>
                   <button id="folha-exportar-jdf" class="folha-acao" type="button" disabled>Exportar JDF (RIP)</button>
                   <button id="folha-exportar-ppf" class="folha-acao" type="button" disabled>Exportar PPF (Guilhot.)</button>
                 </div>
+                <button id="folha-exportar-ps" class="folha-acao" type="button" disabled>Exportar PostScript (.ps)</button>
                 <button id="folha-baixar-boneco" class="folha-acao" type="button" hidden>Baixar boneco numerado (HTML)</button>
                 <button id="folha-baixar-relatorio" class="folha-acao" type="button" disabled>Baixar relatório HTML</button>
                 <button id="folha-aplicar" class="folha-acao primaria" type="button" disabled>Gerar no Illustrator</button>
@@ -445,6 +466,8 @@ SKU-C; 90; 50; 6000; 3</textarea>
     <script src="bundle/folha/editorial.js"></script>
     <script src="bundle/folha/gang.js"></script>
     <script src="bundle/folha/conectores.js"></script>
+    <script src="bundle/folha/industrial.js"></script>
+    <script src="bundle/folha/legado.js"></script>
     <script src="js/folha-producao.js"></script>
     <script src="js/folha.js"></script>
     <script src="main.js"></script>

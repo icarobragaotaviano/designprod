@@ -185,7 +185,7 @@ async function buildAdobeCep() {
   ]);
   const folha = path.join(DIR, 'bundle', 'folha');
   await mkdir(folha, { recursive: true });
-  for (const arquivo of ['engine.js', 'operacoes.js', 'contrato-v2.js', 'relatorio.js', 'biblioteca.js', 'editorial.js', 'gang.js', 'conectores.js']) {
+  for (const arquivo of ['engine.js', 'operacoes.js', 'contrato-v2.js', 'relatorio.js', 'biblioteca.js', 'editorial.js', 'gang.js', 'conectores.js', 'industrial.js', 'legado.js']) {
     await cp(path.join(RAIZ, 'core', 'producao', 'folha', arquivo), path.join(folha, arquivo));
   }
 

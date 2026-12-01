@@ -16,12 +16,15 @@ import './contrato-v2.js';
 import './relatorio.js';
 import './editorial.js';
 import './conectores.js';
+import './industrial.js';
 import { verificarPdfProducao } from '../pdf/inspecionar.mjs';
+import { submeterTrabalhoFluxo } from './fluxo.mjs';
 
 const v2 = globalThis.FolhaContratoV2;
 const relatorioMod = globalThis.FolhaRelatorio;
 const editorialMod = globalThis.FolhaEditorialF2;
 const conectoresMod = globalThis.FolhaConectoresF3;
+const industrialMod = globalThis.FolhaIndustrialF4;
 
 function sha256Buffer(buf) {
   return createHash('sha256').update(buf).digest('hex');
@@ -291,4 +294,98 @@ export async function emitirPacoteF3(planoV2, pastaSaida, opcoes = {}) {
     manifesto
   };
 }
+
+/**
+ * Emite o pacote industrial F4 completo (F3 + PostScript Level 3 + mapeamento de canais/mosaico
+ * + submissão opcional JMF via conector de fluxo R19).
+ */
+export async function emitirPacoteF4(planoV2, pastaSaida, opcoes = {}) {
+  const f3 = await emitirPacoteF3(planoV2, pastaSaida, opcoes);
+  if (!f3.ok) return f3;
+
+  const dir = f3.pastaSaida;
+  const osLimpa = planoV2.trabalho.os.replace(/[^A-Za-z0-9_-]/g, '_');
+  const prefixo = `${osLimpa}_rev${planoV2.trabalho.revisao}`;
+  const arquivos = f3.arquivos.slice();
+  const conectoresGerados = f3.conectoresGerados.slice();
+
+  // 1. Saída PostScript Level 3 (R15)
+  if (opcoes.gerarPostScript !== false && industrialMod) {
+    const resPs = industrialMod.exportarPostScriptResumo(planoV2);
+    const psBuf = Buffer.from(resPs.postscript, 'utf8');
+    const arqPs = path.join(dir, `${prefixo}_imposicao.ps`);
+    await gravarAtomico(arqPs, psBuf);
+    arquivos.push({ papel: 'postscript_midia', caminho: arqPs, checksum: sha256Buffer(psBuf), tamanhoBytes: psBuf.length });
+    conectoresGerados.push({ tipo: 'PostScript Level 3 (R15)', arquivo: path.basename(arqPs), status: resPs.metadados.homologacaoDriver });
+  }
+
+  // 2. Mapeamento de canais (R20) ou mosaico (R15) quando fornecidos
+  if (opcoes.mapeamentoCanais) {
+    const mcBuf = Buffer.from(JSON.stringify(opcoes.mapeamentoCanais, null, 2) + '\n', 'utf8');
+    const arqMc = path.join(dir, `${prefixo}_canais.json`);
+    await gravarAtomico(arqMc, mcBuf);
+    arquivos.push({ papel: 'mapeamento_canais', caminho: arqMc, checksum: sha256Buffer(mcBuf), tamanhoBytes: mcBuf.length });
+  }
+  if (opcoes.mosaicoMidia) {
+    const mosBuf = Buffer.from(JSON.stringify(opcoes.mosaicoMidia, null, 2) + '\n', 'utf8');
+    const arqMos = path.join(dir, `${prefixo}_mosaico.json`);
+    await gravarAtomico(arqMos, mosBuf);
+    arquivos.push({ papel: 'mosaico_midia', caminho: arqMos, checksum: sha256Buffer(mosBuf), tamanhoBytes: mosBuf.length });
+  }
+
+  // 3. Regravar relatório HTML com todos os blocos F4
+  const relF4 = relatorioMod.gerarRelatorioImposicao(planoV2, {
+    verificacaoPdf: f3.verificacaoPdf,
+    conectoresGerados,
+    matrizChapas: opcoes.matrizChapas || null,
+    corteEmpilhamento: opcoes.corteEmpilhamento || null,
+    mosaicoMidia: opcoes.mosaicoMidia || null,
+    mapeamentoCanais: opcoes.mapeamentoCanais || null
+  });
+  const relBuf = Buffer.from(relF4.html, 'utf8');
+  const arqRel = path.join(dir, `${prefixo}_relatorio.html`);
+  await gravarAtomico(arqRel, relBuf);
+  const idxRel = arquivos.findIndex(a => a.papel === 'relatorio_html');
+  if (idxRel >= 0) arquivos[idxRel] = { papel: 'relatorio_html', caminho: arqRel, checksum: sha256Buffer(relBuf), tamanhoBytes: relBuf.length };
+
+  // 4. Submissão JMF opcional ao conector de fluxo (R19)
+  let submissaoFluxo = null;
+  const itemJdf = arquivos.find(a => a.papel === 'jdf_imposicao');
+  if (opcoes.conectorFluxo && itemJdf) {
+    submissaoFluxo = await submeterTrabalhoFluxo(opcoes.conectorFluxo, {
+      os: planoV2.trabalho.os,
+      caminhoJdf: itemJdf.caminho,
+      prioridade: opcoes.prioridadeFluxo ?? 50,
+      agora: opcoes.agora
+    });
+    conectoresGerados.push({ tipo: 'JMF Fluxo (R19)', arquivo: path.basename(submissaoFluxo.arquivoSubmitJmf), status: submissaoFluxo.homologacaoFluxo });
+  }
+
+  const manifesto = {
+    ...f3.manifesto,
+    arquivos,
+    conectores: conectoresGerados,
+    submissaoFluxo
+  };
+  await gravarAtomico(path.join(dir, `${prefixo}_manifesto.json`), Buffer.from(JSON.stringify(manifesto, null, 2) + '\n', 'utf8'));
+  await gravarAtomico(path.join(dir, 'EMISSAO_CONCLUIDA.json'), Buffer.from(JSON.stringify({
+    concluido: true,
+    fase: 'F4',
+    os: planoV2.trabalho.os,
+    revisao: planoV2.trabalho.revisao,
+    hashPlano: planoV2.trabalho.hashPlano,
+    conectores: conectoresGerados.map(c => c.arquivo),
+    queueEntryId: submissaoFluxo?.queueEntryId || null,
+    emitidoEm: manifesto.emitidoEm
+  }, null, 2) + '\n', 'utf8'));
+
+  return {
+    ...f3,
+    arquivos,
+    conectoresGerados,
+    submissaoFluxo,
+    manifesto
+  };
+}
+
 
